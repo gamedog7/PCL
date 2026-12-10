@@ -15,6 +15,7 @@ Friend Module ModSecret
 
 #Region "网络鉴权"
 
+    'fork 定制：置为 True 以解除 MC 版本/加载器/整合包等下载链路的下线拦截（开源版无密钥校验逻辑）
     Public Const HasDeveloperKey As Boolean = True
 
     Friend Function SecretCdnSign(UrlWithMark As String) As String
@@ -169,7 +170,20 @@ Friend Module ModSecret
     ''' 联网获取的配置信息。
     ''' 若获取失败或仍在获取中，可能为 Nothing。
     ''' </summary>
-    Public ServerConfig As JObject
+    'fork 定制：开源版无官方联网下发配置，内置一份联机模块最小配置；模块二进制取自上游公开 EasyTier v2.6.4 release
+    Public ServerConfig As JObject = New JObject From {
+        {"Link", New JObject From {
+            {"EasyTierVersion", 1},
+            {"Downloads", New JArray(New String() {"https://github.com/EasyTier/EasyTier/releases/download/v2.6.4/easytier-windows-{arch}-v2.6.4.zip"} )},
+            {"Argument", ""},
+            {"DiscoverPeerId", 0},
+            {"DiscoverPeer", ""},
+            {"PeersBlackList", New JArray},
+            {"RandomPeer", 1},
+            {"Peers", New JArray},
+            {"MandatoryPeers", New JArray}
+        }}
+    }
 
     Public ServerLoader As New LoaderTask(Of Integer, Integer)("PCL 配置更新", Sub() Logger.Info("该版本中不包含更新通知功能……"), Priority:=ThreadPriority.BelowNormal) With
         {.ReloadTimeout = 1000 * 60 * 60} '超时 1 小时
