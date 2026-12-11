@@ -1,4 +1,4 @@
-# Plain Craft Launcher
+Plain Craft Launcher2
 
 PCL下载功能恢复
 B站:https://space.bilibili.com/3546881030359644?spm_id_from=333.1007.0.0
