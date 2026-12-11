@@ -323,9 +323,10 @@ Public Class Settings
         Dim Value = Entry.GetCache(Instance)
         If Value IsNot Nothing Then Return Value
         '对部分设置强制赋值
+        'fork 定制：原版在此把联机入口与联机设置强制置为隐藏，改为强制显示
         Static ForcedSettings As New Dictionary(Of String, Object) From {
-            {"UiHiddenPageLink", True},
-            {"UiHiddenSetupLink", True}
+            {"UiHiddenPageLink", False},
+            {"UiHiddenSetupLink", False}
         }
         Dim ForcedSetting As Object = Nothing
         If ForcedSettings.TryGetValue(Key, ForcedSetting) Then

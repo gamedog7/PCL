@@ -176,12 +176,12 @@ Friend Module ModSecret
             {"EasyTierVersion", 1},
             {"Downloads", New JArray(New String() {"https://github.com/EasyTier/EasyTier/releases/download/v2.6.4/easytier-windows-{arch}-v2.6.4.zip"} )},
             {"Argument", ""},
-            {"DiscoverPeerId", 0},
-            {"DiscoverPeer", ""},
+            {"DiscoverPeerId", 94},
+            {"DiscoverPeer", "tcp://mc1.easytier.cn:55558"},
             {"PeersBlackList", New JArray},
             {"RandomPeer", 1},
-            {"Peers", New JArray},
-            {"MandatoryPeers", New JArray}
+            {"Peers", New JArray(New String() {"tcp://mc1.easytier.cn:55558", "tcp://public.easytier.top:11010"})},
+            {"MandatoryPeers", New JArray(New String() {"tcp://mc1.easytier.cn:55558"})}
         }}
     }
 
