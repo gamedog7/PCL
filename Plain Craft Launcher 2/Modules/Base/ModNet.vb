@@ -68,7 +68,7 @@ Public Module ModNet
     ''' 生成数个线程，同时发送网络请求并获取返回内容。
     ''' 每个线程开始之前会略有延迟。
     ''' </summary>
-    Public Function NetRequestByClientMultiple(Url As String, Optional Method As HttpMethod = Nothing, Optional ThreadCount As Integer = 3,
+    Public Function NetRequestByClientMultiple(Url As String, Optional Method As HttpMethod = Nothing, Optional ThreadCount As Integer = 5,
             Optional Content As Object = Nothing, Optional ContentType As String = Nothing, Optional Accept As String = "*/*",
             Optional Headers As String(,) = Nothing, Optional RequireJson As Boolean = False, Optional Timeout As Integer = 25000,
             Optional Encoding As Encoding = Nothing, Optional SimulateBrowserHeaders As Boolean = False, Optional MaxBytes As Integer? = Nothing) As String
@@ -279,7 +279,8 @@ Retry:
 #Region "多线程下载引擎"
 
     Private ThreadClient As New HttpClient(New HttpClientHandler With {
-        .AutomaticDecompression = DecompressionMethods.Deflate Or DecompressionMethods.GZip
+        .AutomaticDecompression = DecompressionMethods.Deflate Or DecompressionMethods.GZip,
+        .UseCookies = False '【Fork 调整】文件下载不需要 Cookie 容器
     })
 
     ''' <summary>
@@ -287,7 +288,8 @@ Retry:
     ''' </summary>
     Public ReadOnly Property NetTaskThreadLimit As Integer
         Get
-            Return Settings.Get(Of Integer)("ToolDownloadThread") + 1
+            '【Fork 调整】不再受 64 线程的默认值束缚，至少 96 线程；用户在设置里调更高则以其为准
+            Return Math.Max(Settings.Get(Of Integer)("ToolDownloadThread") + 1, 96)
         End Get
     End Property
     ''' <summary>
@@ -827,7 +829,8 @@ StartSingleThreadDownload:
                     Dim Source As NetSource = GetSource()
                     If Source Is Nothing Then Return Nothing
                     Dim TargetUrl As String = Source.Url
-                    If TargetUrl.Contains("pcl2-server") OrElse TargetUrl.Contains("meloong.com") OrElse TargetUrl.Contains("bmclapi") OrElse TargetUrl.Contains("github.com") OrElse
+                    '【Fork 调整】移除了 github.com 的黑名单：GitHub Release 的 CDN 完整支持 Range，单线程下载会白白损失数倍速度
+                    If TargetUrl.Contains("pcl2-server") OrElse TargetUrl.Contains("meloong.com") OrElse TargetUrl.Contains("bmclapi") OrElse
                        TargetUrl.Contains("optifine.net") OrElse TargetUrl.Contains("momot.rs") Then Return Nothing
                     '寻找最大碎片
                     'FUTURE: 下载引擎重做，计算下载源平均链接时间和线程下载速度，按最高时间节省来开启多线程
@@ -965,11 +968,11 @@ NotSupportRange:
                 CancelToken.Dispose() : CancelToken = New CancellationTokenSource() '重置超时，不再让 CancellationToken 在固定时间后触发（#8488）
                 ResponseStream = Response.Content.ReadAsStreamAsync().GetAwaiter().GetResult()
                 If Settings.Get(Of Boolean)("SystemDebugDelay") Then Threading.Thread.Sleep(RandomInteger(50, 3000))
-                Dim ResponseBytes As Byte() = New Byte(16384) {}
+                Dim ResponseBytes As Byte() = New Byte(65535) {} '【Fork 调整】读缓冲 16KB -> 64KB，减少系统调用与调度开销
                 While (IsUnknownSize OrElse Th.DownloadUndone > 0) AndAlso '判断是否下载完成
                             Not IsProgramEnding AndAlso State < NetState.Merging AndAlso (Not Th.Source.IsFailed OrElse Th.Source.SingleThread = Th)
                     '读取
-                    Dim ReadCount As Integer = 16384
+                    Dim ReadCount As Integer = 65536 '【Fork 调整】与 64KB 读缓冲保持一致
                     Dim Remaining As Long = If(Check IsNot Nothing AndAlso Check.ActualSize >= 0, Check.ActualSize - Th.DownloadStart - Th.DownloadDone, Long.MaxValue)
                     ReadCount = CInt(Math.Min(ReadCount - 1, Math.Max(0, Remaining))) + 1 '最多额外读取一个字节以探测超长响应
                     HttpDataCount = ResponseStream.ReadAsync(ResponseBytes, 0, ReadCount, CancelToken.Token).GetResultWithTimeout(CancelToken, Timeout)
@@ -1681,7 +1684,8 @@ FinishExCatch:
                 Speed = If(SpeedDiv > 0, SpeedSum / SpeedDiv, 0)
                 '计算新的速度下限
                 Dim Limit As Long = 0
-                If SpeedLast.Count >= 10 Then Limit = SpeedLast.Take(10).Average * 0.85 '取近 1 秒的平均速度的 85%
+                '【Fork 调整】原为取均速 85% 即停手，现在改为 115%，即只要速度还有提升空间就继续加线程
+                If SpeedLast.Count >= 10 Then Limit = SpeedLast.Take(10).Average * 1.15
                 If Limit > NetTaskSpeedLimitLow Then
                     NetTaskSpeedLimitLow = Limit
                     Logger.Info($"速度下限已提升到 {StringUtils.FormatByteSize(Limit)}")
