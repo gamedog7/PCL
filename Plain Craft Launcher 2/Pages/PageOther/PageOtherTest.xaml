@@ -7,6 +7,80 @@
     xmlns:sys="clr-namespace:System;assembly=mscorlib"
     PanScroll="PanBack">
     <local:MyScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" x:Name="PanBack">
-        <TextBlock Text="为便于维护，开源内容中不包含百宝箱功能……" HorizontalAlignment="Center" FontSize="15" Height="30" VerticalAlignment="Center" />
+        <StackPanel Margin="25,10">
+
+            <local:MyCard Margin="0,15" Title="百宝箱">
+                <StackPanel Margin="21,42,21,18">
+                    <TextBlock TextWrapping="Wrap" FontSize="13" Opacity="0.68"
+                               Text="几个顺手的小工具。它们只会处理 PCL 自己的缓存、日志和进程，不会碰你的存档、整合包或游戏文件。" />
+                </StackPanel>
+            </local:MyCard>
+
+            <local:MyCard Margin="0,0,0,15" Title="内存优化">
+                <StackPanel Margin="21,42,21,18">
+                    <TextBlock TextWrapping="Wrap" FontSize="13" Opacity="0.68"
+                               Text="把各进程闲置的工作集还给系统。开游戏前跑一次，能腾出一些物理内存；启动流程里本来就会自动做一次轻量版。" />
+                    <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
+                        <local:MyButton x:Name="BtnMemory" Text="立即优化" MinWidth="132" Padding="13,0" ColorType="Highlight" />
+                        <TextBlock x:Name="LabMemory" VerticalAlignment="Center" Margin="16,0,0,0" FontSize="13" Opacity="0.6" Text="尚未运行" />
+                    </StackPanel>
+                </StackPanel>
+            </local:MyCard>
+
+            <local:MyCard Margin="0,0,0,15" Title="清理垃圾">
+                <StackPanel Margin="21,42,21,18">
+                    <TextBlock TextWrapping="Wrap" FontSize="13" Opacity="0.68"
+                               Text="清理 PCL 的下载临时文件与缓存目录。下载到一半中断留下的 .tmp 碎片也会一并清掉，不会影响已经装好的游戏。" />
+                    <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
+                        <local:MyButton x:Name="BtnClear" Text="扫描并清理" MinWidth="132" Padding="13,0" />
+                        <TextBlock x:Name="LabClear" VerticalAlignment="Center" Margin="16,0,0,0" FontSize="13" Opacity="0.6" Text="尚未运行" />
+                    </StackPanel>
+                </StackPanel>
+            </local:MyCard>
+
+            <local:MyCard Margin="0,0,0,15" Title="今日人品">
+                <StackPanel Margin="21,42,21,18">
+                    <TextBlock TextWrapping="Wrap" FontSize="13" Opacity="0.68"
+                               Text="每天一次，按日期和本机识别码算出来，换台电脑就不一样了。" />
+                    <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
+                        <local:MyButton x:Name="BtnJrrp" Text="抽一签" MinWidth="132" Padding="13,0" />
+                        <TextBlock x:Name="LabJrrp" VerticalAlignment="Center" Margin="16,0,0,0" FontSize="13" Opacity="0.75" Text="今天还没抽" />
+                    </StackPanel>
+                </StackPanel>
+            </local:MyCard>
+
+            <local:MyCard Margin="0,0,0,15" Title="自定义下载">
+                <StackPanel Margin="21,42,21,18">
+                    <TextBlock TextWrapping="Wrap" FontSize="13" Opacity="0.68"
+                               Text="把任意直链丢进来，用 PCL 的多线程引擎下到 PCL 目录下的 Downloads 文件夹。同名文件会被覆盖。" />
+                    <Grid Margin="0,14,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="2*" />
+                            <ColumnDefinition Width="12" />
+                            <ColumnDefinition Width="1*" />
+                        </Grid.ColumnDefinitions>
+                        <local:MyTextBox x:Name="TextDownloadUrl" Grid.Column="0" FontSize="13" />
+                        <local:MyTextBox x:Name="TextDownloadName" Grid.Column="2" FontSize="13" />
+                    </Grid>
+                    <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                        <local:MyButton x:Name="BtnDownload" Text="开始下载" MinWidth="132" Padding="13,0" ColorType="Highlight" />
+                        <TextBlock x:Name="LabDownload" VerticalAlignment="Center" Margin="16,0,0,0" FontSize="13" Opacity="0.6" Text="左边填链接，右边填文件名（可留空）" />
+                    </StackPanel>
+                </StackPanel>
+            </local:MyCard>
+
+            <local:MyCard Margin="0,0,0,25" Title="快捷入口">
+                <StackPanel Margin="21,42,21,18">
+                    <TextBlock TextWrapping="Wrap" FontSize="13" Opacity="0.68"
+                               Text="出问题时先看日志，别一上来就问「打不开怎么办」。" />
+                    <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
+                        <local:MyButton x:Name="BtnOpenLog" Text="打开日志" MinWidth="120" Padding="13,0" Margin="0,0,12,0" />
+                        <local:MyButton x:Name="BtnOpenCache" Text="打开缓存" MinWidth="120" Padding="13,0" Margin="0,0,12,0" />
+                        <local:MyButton x:Name="BtnOpenConfig" Text="打开配置" MinWidth="120" Padding="13,0" />
+                    </StackPanel>
+                </StackPanel>
+            </local:MyCard>
+
+        </StackPanel>
     </local:MyScrollViewer>
 </local:MyPageRight>
