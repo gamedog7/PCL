@@ -289,8 +289,8 @@ Retry:
     ''' </summary>
     Public ReadOnly Property NetTaskThreadLimit As Integer
         Get
-            '【Fork 调整】不再受 64 线程的默认值束缚，至少 96 线程；用户在设置里调更高则以其为准
-            Return Math.Max(Settings.Get(Of Integer)("ToolDownloadThread") + 1, 96)
+            '【Fork 调整】原版默认 64 线程；这里给 128 的下限，针对国内 CDN 普遍对单连接限速的情况
+            Return Math.Max(Settings.Get(Of Integer)("ToolDownloadThread") + 1, 128)
         End Get
     End Property
     ''' <summary>
@@ -1731,7 +1731,7 @@ FinishExCatch:
                         For Each File As NetFile In WaitingFiles
                             If NetTaskThreadCount >= NetTaskThreadLimit Then Continue While '最大线程数检查
                             Dim NewThread = File.TryBeginThread()
-                            If NewThread IsNot Nothing AndAlso NewThread.Source.Url.Contains("bmclapi") Then Thread.Sleep(100) '减少 BMCLAPI 请求频率
+                            If NewThread IsNot Nothing AndAlso NewThread.Source.Url.Contains("bmclapi") Then Thread.Sleep(15) '减少 BMCLAPI 请求频率
                         Next
                         '为进行中的文件追加线程
                         If Speed >= NetTaskSpeedLimitLow Then Continue While '下载速度足够，无需新增
@@ -1751,7 +1751,7 @@ FinishExCatch:
                             '新增线程
                             If PreparingCount > DownloadingCount Then Continue For '准备中的线程已多于下载中的线程，不再新增
                             Dim NewThread = File.TryBeginThread()
-                            If NewThread IsNot Nothing AndAlso NewThread.Source.Url.Contains("bmclapi") Then Thread.Sleep(100) '减少 BMCLAPI 请求频率
+                            If NewThread IsNot Nothing AndAlso NewThread.Source.Url.Contains("bmclapi") Then Thread.Sleep(15) '减少 BMCLAPI 请求频率
                         Next
                     End While
                 Catch ex As Exception

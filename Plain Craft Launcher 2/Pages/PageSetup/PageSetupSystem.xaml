@@ -36,8 +36,8 @@
                             <local:MyComboBoxItem Content="尽量使用官方源" />
                         </local:MyComboBox>
                         <TextBlock Grid.Row="4" VerticalAlignment="Center" HorizontalAlignment="Left" Text="最大线程数" Margin="0,0,25,0" />
-                        <local:MySlider x:Name="SliderDownloadThread" Grid.Row="4" local:SettingService.Key="ToolDownloadThread" MaxValue="255" Value="95" Grid.Column="1"
-                                        ToolTip="线程数越多，下载越快，但过高的线程数会造成下载时卡顿。&#xa;本版本默认 96 线程，并且 GitHub 源也已启用多线程分段下载。" />
+                        <local:MySlider x:Name="SliderDownloadThread" Grid.Row="4" local:SettingService.Key="ToolDownloadThread" MaxValue="255" Value="127" Grid.Column="1"
+                                        ToolTip="线程数越多，下载越快，但过高的线程数会造成下载时卡顿。&#xa;本版本默认 128 线程：国内下载源普遍对单连接限速，多连接叠加才是提速关键。" />
                         <TextBlock VerticalAlignment="Center" Grid.Row="5" HorizontalAlignment="Left" Text="速度限制" Margin="0,0,25,0" />
                         <local:MySlider x:Name="SliderDownloadSpeed" Grid.Row="5" local:SettingService.Key="ToolDownloadSpeed" MaxValue="42" Value="42" Grid.Column="1"
                                         ToolTip="设置下载的速度上限，以避免在下载时导致其他需要联网的程序卡死" />
