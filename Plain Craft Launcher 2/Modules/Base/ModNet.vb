@@ -278,9 +278,10 @@ Retry:
 
 #Region "多线程下载引擎"
 
+    '【Fork 调整】文件下载不需要 Cookie 容器，关掉省掉解析开销
     Private ThreadClient As New HttpClient(New HttpClientHandler With {
         .AutomaticDecompression = DecompressionMethods.Deflate Or DecompressionMethods.GZip,
-        .UseCookies = False '【Fork 调整】文件下载不需要 Cookie 容器
+        .UseCookies = False
     })
 
     ''' <summary>
