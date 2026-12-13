@@ -59,6 +59,18 @@
 
 历史版本（fork.6 ~ fork.10）都保留着，没有覆盖。
 
+## 下载镜像节点（fork.12 起）
+
+设置 → 系统 → 下载 → 下载镜像节点，三档可选：
+
+| 选项 | 实际节点 |
+| --- | --- |
+| BMCLAPI 官方节点（默认） | `https://bmclapi2.bangbang93.com` |
+| BMCLAPI 备用节点 | `https://bmclapi.bangbang93.com` |
+| 自定义 | 自己填，需兼容 BMCLAPI 的路径格式 |
+
+改写发生在网络请求与下载链接的最底层，所以版本列表、Forge/NeoForge/Fabric/Quilt 版本清单、资源与库文件下载都会跟着走同一个节点，不需要逐项设置。
+
 ## 安卓版（PCL × Zalith）
 
 安卓版是另一套独立工程，启动内核用 [Zalith Launcher 2](https://github.com/ZalithLauncher/ZalithLauncher2)（PojavLauncher 启动核心），默认学院蓝配色、PCL 风格图标，功能和 Zalith 原版对齐。
