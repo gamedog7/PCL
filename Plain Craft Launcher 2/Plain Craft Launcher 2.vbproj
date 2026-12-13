@@ -759,8 +759,18 @@
   </ItemGroup>
   <ItemGroup>
     <Resource Include="Images\Heads\LTCat.jpg" />
-    <Resource Include="Images\AnimeBanner.jpg" />
-    <Resource Include="Images\AnimeBack.jpg" />
+    <Resource Include="Images\Wall1.jpg" />
+    <Resource Include="Images\Wall1_thumb.jpg" />
+    <Resource Include="Images\Wall2.jpg" />
+    <Resource Include="Images\Wall2_thumb.jpg" />
+    <Resource Include="Images\Wall3.jpg" />
+    <Resource Include="Images\Wall3_thumb.jpg" />
+    <Resource Include="Images\Wall4.jpg" />
+    <Resource Include="Images\Wall4_thumb.jpg" />
+    <Resource Include="Images\Wall5.jpg" />
+    <Resource Include="Images\Wall5_thumb.jpg" />
+    <Resource Include="Images\Wall6.jpg" />
+    <Resource Include="Images\Wall6_thumb.jpg" />
     <Resource Include="Images\MascotStand.png" />
     <Resource Include="Images\MascotSit.png" />
   </ItemGroup>

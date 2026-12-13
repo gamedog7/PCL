@@ -697,16 +697,18 @@ Public Class FormMain
     ''' <summary>
     ''' fork 定制：强制套用内置学园壁纸（清空自定义图或首次启动时调用）。
     ''' </summary>
-    Public Shared Sub ApplyBuiltinWallpaper()
+    Public Shared Sub ApplyBuiltinWallpaper(Optional Index As Integer = -1)
         If FrmMain Is Nothing Then Return
         Try
-            FrmMain.ImgBack.Background = New MyBitmap(PathImage & "AnimeBack.jpg")
+            If Index < 0 Then Index = Settings.Get(Of Integer)("UiBackgroundAnimeIndex")
+            If Index < 0 OrElse Index > 5 Then Index = 0
+            FrmMain.ImgBack.Background = New MyBitmap(PathImage & $"Wall{Index + 1}.jpg")
             FrmMain.ImgBack.Tag = "AnimeBack"
             FrmMain.ImgBack.Visibility = Visibility.Visible
             FrmMain.ImgBack.Opacity = 0.42
             FrmMain.ImgBack.Effect = Nothing
             FrmMain.ImgBack.Margin = New Thickness(0)
-            Logger.Info("已加载内置学园壁纸")
+            Logger.Info($"已加载内置学园壁纸：Wall{Index + 1}.jpg")
         Catch ex As Exception
             Logger.Warn(ex, "加载内置学园壁纸失败")
         End Try

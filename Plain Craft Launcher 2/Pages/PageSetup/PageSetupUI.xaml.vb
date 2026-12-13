@@ -20,6 +20,8 @@ Public Class PageSetupUI
         AniControlEnabled += 1
         Refresh() '#4826
         AniControlEnabled -= 1
+        'fork 定制：同步内置壁纸的选中状态
+        RefreshWallSelection(Settings.Get(Of Integer)("UiBackgroundAnimeIndex"), False)
 
         '非重复加载部分
         Static Reloaded As Boolean = False
@@ -629,6 +631,56 @@ Refresh:
         End Function
         SliderBackgroundOpacity.GetHintText = Function(v) Math.Round(v * 0.1) & "%"
         SliderBackgroundBlur.GetHintText = Function(v) v & " 像素"
+    End Sub
+
+
+    'fork 定制：内置壁纸选择
+    Private Shared ReadOnly WallNames As String() = {"学园走廊", "教室夕阳", "学园天台", "图书馆", "樱花庭院", "夜色校舍"}
+
+    Private Sub WallItem_Click(sender As Object, e As MouseButtonEventArgs)
+        Dim Item As FrameworkElement = TryCast(sender, FrameworkElement)
+        If Item Is Nothing OrElse Item.Tag Is Nothing Then Return
+        Dim Index As Integer = CInt(Item.Tag)
+        Settings.Set("UiBackgroundAnimeIndex", Index)
+        Settings.Set("UiBackgroundAnime", True)
+        FormMain.ApplyBuiltinWallpaper(Index)
+        FrmMain.UpdateBackgroundAndTitleBar()
+        RefreshWallSelection(Index)
+        Hint("壁纸已切换：" & WallNames(Index), HintType.Blue, False)
+    End Sub
+
+    Private Sub WallItem_Enter(sender As Object, e As MouseEventArgs)
+        Dim Item As FrameworkElement = TryCast(sender, FrameworkElement)
+        If Item Is Nothing OrElse Item.Tag Is Nothing Then Return
+        AnimateWallScale(CInt(Item.Tag), 1.045)
+    End Sub
+
+    Private Sub WallItem_Leave(sender As Object, e As MouseEventArgs)
+        Dim Item As FrameworkElement = TryCast(sender, FrameworkElement)
+        If Item Is Nothing OrElse Item.Tag Is Nothing Then Return
+        AnimateWallScale(CInt(Item.Tag), 1.0)
+    End Sub
+
+    Private Sub AnimateWallScale(Index As Integer, Target As Double)
+        Dim Img As FrameworkElement = TryCast(FindName("WallImage" & Index), FrameworkElement)
+        If Img Is Nothing Then Return
+        Dim Trans As ScaleTransform = TryCast(Img.RenderTransform, ScaleTransform)
+        If Trans Is Nothing Then Return
+        AniStart(AaScaleTransform(Img, Target - Trans.ScaleX, 150, , New AniEaseOutFluent(AniEasePower.Middle)), "WallScale" & Index)
+    End Sub
+
+    Private Sub RefreshWallSelection(Index As Integer, Optional Animate As Boolean = True)
+        Index = Math.Max(0, Math.Min(WallNames.Length - 1, Index))
+        For i = 0 To WallNames.Length - 1
+            Dim Ring As FrameworkElement = TryCast(FindName("WallRing" & i), FrameworkElement)
+            If Ring Is Nothing Then Continue For
+            If Animate Then
+                AniStart(AaOpacity(Ring, If(i = Index, 1, 0), 200), "WallRing" & i)
+            Else
+                Ring.Opacity = If(i = Index, 1, 0)
+            End If
+        Next
+        If LabWallCurrent IsNot Nothing Then LabWallCurrent.Text = "当前：" & WallNames(Index)
     End Sub
 
 End Class

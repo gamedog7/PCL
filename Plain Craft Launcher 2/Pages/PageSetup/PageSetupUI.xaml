@@ -156,6 +156,86 @@
                     </Grid>
                 </StackPanel>
             </local:MyCard>
+            <local:MyCard x:Name="CardWallpaper" Margin="0,0,0,15" Title="内置壁纸">
+                <StackPanel Margin="25,40,25,18">
+                    <TextBlock x:Name="LabWallCurrent" Text="当前：学园走廊" FontSize="12" Opacity="0.6" Margin="0,0,0,8" />
+                    <UniformGrid Columns="3" Margin="-5,0">
+                        <Grid x:Name="WallItem0" Tag="0" Height="96" Margin="5" Cursor="Hand" Background="Transparent" ToolTip="学园走廊"
+                              MouseLeftButtonUp="WallItem_Click" MouseEnter="WallItem_Enter" MouseLeave="WallItem_Leave">
+                            <Border x:Name="WallImage0" CornerRadius="6" ClipToBounds="True" RenderTransformOrigin="0.5,0.5">
+                                <Border.RenderTransform>
+                                    <ScaleTransform />
+                                </Border.RenderTransform>
+                                <Border.Background>
+                                    <ImageBrush ImageSource="/Plain Craft Launcher 2;component/Images/Wall1_thumb.jpg" Stretch="UniformToFill" />
+                                </Border.Background>
+                            </Border>
+                            <Border x:Name="WallRing0" CornerRadius="6" BorderThickness="3" BorderBrush="{DynamicResource ColorBrushAccent}" Opacity="0" IsHitTestVisible="False" />
+                        </Grid>
+                        <Grid x:Name="WallItem1" Tag="1" Height="96" Margin="5" Cursor="Hand" Background="Transparent" ToolTip="教室夕阳"
+                              MouseLeftButtonUp="WallItem_Click" MouseEnter="WallItem_Enter" MouseLeave="WallItem_Leave">
+                            <Border x:Name="WallImage1" CornerRadius="6" ClipToBounds="True" RenderTransformOrigin="0.5,0.5">
+                                <Border.RenderTransform>
+                                    <ScaleTransform />
+                                </Border.RenderTransform>
+                                <Border.Background>
+                                    <ImageBrush ImageSource="/Plain Craft Launcher 2;component/Images/Wall2_thumb.jpg" Stretch="UniformToFill" />
+                                </Border.Background>
+                            </Border>
+                            <Border x:Name="WallRing1" CornerRadius="6" BorderThickness="3" BorderBrush="{DynamicResource ColorBrushAccent}" Opacity="0" IsHitTestVisible="False" />
+                        </Grid>
+                        <Grid x:Name="WallItem2" Tag="2" Height="96" Margin="5" Cursor="Hand" Background="Transparent" ToolTip="学园天台"
+                              MouseLeftButtonUp="WallItem_Click" MouseEnter="WallItem_Enter" MouseLeave="WallItem_Leave">
+                            <Border x:Name="WallImage2" CornerRadius="6" ClipToBounds="True" RenderTransformOrigin="0.5,0.5">
+                                <Border.RenderTransform>
+                                    <ScaleTransform />
+                                </Border.RenderTransform>
+                                <Border.Background>
+                                    <ImageBrush ImageSource="/Plain Craft Launcher 2;component/Images/Wall3_thumb.jpg" Stretch="UniformToFill" />
+                                </Border.Background>
+                            </Border>
+                            <Border x:Name="WallRing2" CornerRadius="6" BorderThickness="3" BorderBrush="{DynamicResource ColorBrushAccent}" Opacity="0" IsHitTestVisible="False" />
+                        </Grid>
+                        <Grid x:Name="WallItem3" Tag="3" Height="96" Margin="5" Cursor="Hand" Background="Transparent" ToolTip="图书馆"
+                              MouseLeftButtonUp="WallItem_Click" MouseEnter="WallItem_Enter" MouseLeave="WallItem_Leave">
+                            <Border x:Name="WallImage3" CornerRadius="6" ClipToBounds="True" RenderTransformOrigin="0.5,0.5">
+                                <Border.RenderTransform>
+                                    <ScaleTransform />
+                                </Border.RenderTransform>
+                                <Border.Background>
+                                    <ImageBrush ImageSource="/Plain Craft Launcher 2;component/Images/Wall4_thumb.jpg" Stretch="UniformToFill" />
+                                </Border.Background>
+                            </Border>
+                            <Border x:Name="WallRing3" CornerRadius="6" BorderThickness="3" BorderBrush="{DynamicResource ColorBrushAccent}" Opacity="0" IsHitTestVisible="False" />
+                        </Grid>
+                        <Grid x:Name="WallItem4" Tag="4" Height="96" Margin="5" Cursor="Hand" Background="Transparent" ToolTip="樱花庭院"
+                              MouseLeftButtonUp="WallItem_Click" MouseEnter="WallItem_Enter" MouseLeave="WallItem_Leave">
+                            <Border x:Name="WallImage4" CornerRadius="6" ClipToBounds="True" RenderTransformOrigin="0.5,0.5">
+                                <Border.RenderTransform>
+                                    <ScaleTransform />
+                                </Border.RenderTransform>
+                                <Border.Background>
+                                    <ImageBrush ImageSource="/Plain Craft Launcher 2;component/Images/Wall5_thumb.jpg" Stretch="UniformToFill" />
+                                </Border.Background>
+                            </Border>
+                            <Border x:Name="WallRing4" CornerRadius="6" BorderThickness="3" BorderBrush="{DynamicResource ColorBrushAccent}" Opacity="0" IsHitTestVisible="False" />
+                        </Grid>
+                        <Grid x:Name="WallItem5" Tag="5" Height="96" Margin="5" Cursor="Hand" Background="Transparent" ToolTip="夜色校舍"
+                              MouseLeftButtonUp="WallItem_Click" MouseEnter="WallItem_Enter" MouseLeave="WallItem_Leave">
+                            <Border x:Name="WallImage5" CornerRadius="6" ClipToBounds="True" RenderTransformOrigin="0.5,0.5">
+                                <Border.RenderTransform>
+                                    <ScaleTransform />
+                                </Border.RenderTransform>
+                                <Border.Background>
+                                    <ImageBrush ImageSource="/Plain Craft Launcher 2;component/Images/Wall6_thumb.jpg" Stretch="UniformToFill" />
+                                </Border.Background>
+                            </Border>
+                            <Border x:Name="WallRing5" CornerRadius="6" BorderThickness="3" BorderBrush="{DynamicResource ColorBrushAccent}" Opacity="0" IsHitTestVisible="False" />
+                        </Grid>
+                    </UniformGrid>
+                    <TextBlock Text="点缩略图立即切换，带缩放与描边动效。PCL\Pictures 里的自定义背景图优先于内置壁纸。" FontSize="11" Opacity="0.52" Margin="0,10,0,0" TextWrapping="Wrap" />
+                </StackPanel>
+            </local:MyCard>
             <local:MyCard x:Name="CardMusic" Margin="0,0,0,15" Title="背景音乐">
                 <StackPanel Margin="25,42,25,20">
                     <Grid x:Name="PanMusicVolume" Visibility="Collapsed" Height="22" Margin="0,0,0,10">
