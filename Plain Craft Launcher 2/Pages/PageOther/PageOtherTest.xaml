@@ -9,7 +9,20 @@
     <local:MyScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" x:Name="PanBack">
         <StackPanel Margin="25,10">
 
-            <local:MyCard Margin="0,15" Title="百宝箱">
+            <Grid Height="176" Margin="0,15,0,15" ClipToBounds="True">
+                <Border CornerRadius="16">
+                    <Border.Background>
+                        <ImageBrush ImageSource="/Plain Craft Launcher 2;component/Images/AnimeBanner.jpg" Stretch="UniformToFill" AlignmentX="Right" />
+                    </Border.Background>
+                </Border>
+                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Left" Margin="32,0,0,0">
+                    <TextBlock Text="百宝箱" FontSize="30" FontWeight="Bold" Foreground="#FF2E6FB7" />
+                    <TextBlock Text="二次元主题 · 小工具合集" FontSize="14" Foreground="#FF5A86B4" Margin="2,6,0,0" />
+                    <TextBlock Text="内存优化 / 垃圾清理 / 今日人品 / 自定义下载" FontSize="12" Foreground="#FF7A9CBE" Margin="2,10,0,0" />
+                </StackPanel>
+            </Grid>
+
+            <local:MyCard Margin="0,0,0,15" Title="说明">
                 <StackPanel Margin="21,42,21,18">
                     <TextBlock TextWrapping="Wrap" FontSize="13" Opacity="0.68"
                                Text="几个顺手的小工具。它们只会处理 PCL 自己的缓存、日志和进程，不会碰你的存档、整合包或游戏文件。" />

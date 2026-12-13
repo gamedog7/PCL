@@ -703,6 +703,8 @@ Public Class FormMain
         Logger.Info("从设置更新背景图片与标题栏样式")
         '背景图片透明度
         ImgBack.Opacity = Settings.Get(Of Integer)("UiBackgroundOpacity") / 1000
+        'fork 定制：内置壁纸始终保持淡背景，避免跟着不透明度设置变得过浓
+        If Equals(ImgBack.Tag, "AnimeBack") Then ImgBack.Opacity = Math.Min(ImgBack.Opacity, 0.18)
         '背景图片模糊
         Dim BlurRadius As Double = Settings.Get(Of Integer)("UiBackgroundBlur") + 1
         If BlurRadius = 1 Then
@@ -766,6 +768,20 @@ Public Class FormMain
                     Brush.AlignmentX = AlignmentX.Center
                     Brush.AlignmentY = AlignmentY.Bottom
             End Select
+        End If
+        'fork 定制：没有自定义背景图时，铺一张内置的二次元壁纸；压得很淡，保证正文可读
+        If ImgBack.Background Is Nothing AndAlso Settings.Get(Of Boolean)("UiBackgroundAnime") Then
+            Try
+                ImgBack.Background = New MyBitmap(PathImage & "AnimeBack.jpg")
+                ImgBack.Tag = "AnimeBack"
+                ImgBack.Visibility = Visibility.Visible
+                ImgBack.Opacity = 0.18
+                ImgBack.Effect = Nothing
+                ImgBack.Margin = New Thickness(0)
+                Logger.Info("已加载内置二次元背景")
+            Catch ex As Exception
+                Logger.Warn(ex, "加载内置二次元背景失败")
+            End Try
         End If
         '标题栏显示类型
         Select Case Settings.Get(Of Integer)("UiLogoType")

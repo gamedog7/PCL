@@ -63,11 +63,16 @@ Public Class MyCard
 
     'UI 建立
     Public Sub New()
+        'fork 定制：二次元卡片，大圆角 + 樱花粉投影 + 白到淡粉的渐变底
         MainChrome = New MyDropShadow With {
-            .Margin = New Thickness(-6, -6, -6, -6 - GetWPFSize(1)), .ShadowRadius = 8, .Opacity = DropShadowIdleOpacity, .CornerRadius = New CornerRadius(9)}
-        MainChrome.SetResourceReference(MyDropShadow.ColorProperty, "ColorObject1")
+            .Margin = New Thickness(-7, -7, -7, -7 - GetWPFSize(1)), .ShadowRadius = 13, .Opacity = DropShadowIdleOpacity, .CornerRadius = New CornerRadius(16)}
+        MainChrome.SetResourceReference(MyDropShadow.ColorProperty, "ColorObjectAccent")
         Children.Insert(0, MainChrome)
-        MainBorder = New Border With {.Background = New SolidColorBrush(Color.FromArgb(250, 255, 255, 255)), .CornerRadius = New CornerRadius(9), .IsHitTestVisible = False}
+        Dim CardBrush As New LinearGradientBrush With {.StartPoint = New Point(0, 0), .EndPoint = New Point(1, 1)}
+        CardBrush.GradientStops.Add(New GradientStop With {.Offset = 0, .Color = Color.FromArgb(252, 255, 255, 255)})
+        CardBrush.GradientStops.Add(New GradientStop With {.Offset = 1, .Color = Color.FromArgb(250, 255, 246, 252)})
+        CardBrush.Freeze()
+        MainBorder = New Border With {.Background = CardBrush, .BorderBrush = New SolidColorBrush(Color.FromArgb(56, 255, 158, 196)), .BorderThickness = New Thickness(1), .CornerRadius = New CornerRadius(16), .IsHitTestVisible = False}
         Children.Insert(1, MainBorder)
         MainGrid = New Grid
         Children.Add(MainGrid)

@@ -53,19 +53,23 @@ Friend Module ModSecret
     Public Color8 As New MyColor(234, 242, 254)
     Public ColorBg0 As New MyColor(150, 192, 249)
     Public ColorBg1 As New MyColor(190, Color7)
-    Public ColorGray1 As New MyColor(64, 64, 64)
-    Public ColorGray2 As New MyColor(115, 115, 115)
+    Public ColorGray1 As New MyColor(58, 58, 70)
+    Public ColorGray2 As New MyColor(110, 110, 126)
     Public ColorGray3 As New MyColor(140, 140, 140)
     Public ColorGray4 As New MyColor(166, 166, 166)
     Public ColorGray5 As New MyColor(204, 204, 204)
-    Public ColorGray6 As New MyColor(235, 235, 235)
+    Public ColorGray6 As New MyColor(235, 232, 240)
     Public ColorGray7 As New MyColor(240, 240, 240)
-    Public ColorGray8 As New MyColor(245, 245, 245)
+    Public ColorGray8 As New MyColor(249, 247, 251)
     Public ColorSemiTransparent As New MyColor(1, Color8)
 
+    'fork 定制：二次元点缀色（樱花粉 / 薰衣草紫），只做点缀，主色仍是蓝
+    Public ColorAccent As New MyColor(255, 143, 176)
+    Public ColorAccent2 As New MyColor(178, 164, 255)
+
     Public ThemeNow As Integer = -1
-    'fork 定制：更纯净的蓝（合规要求主色调保持蓝色，仅做明度/饱和度精修）
-    Public ColorHue As Integer = 214, ColorSat As Integer = 88, ColorLightAdjust As Integer = 0, ColorHueTopbarDelta As OneOf(Of Integer, Integer()) = 0
+    'fork 定制：二次元主题，天蓝为主色、樱花粉与薰衣草紫做点缀（主色调仍为蓝）
+    Public ColorHue As Integer = 205, ColorSat As Integer = 78, ColorLightAdjust As Integer = 2, ColorHueTopbarDelta As OneOf(Of Integer, Integer()) = 0
     Public ThemeDontClick As Integer = 0
 
     Public Sub ThemeRefresh(Optional NewTheme As Integer = -1)
@@ -83,6 +87,9 @@ Friend Module ModSecret
             Color8 = New MyColor().FromHSL2(ColorHue, ColorSat, 97)
             ColorBg0 = Color4 * 0.4 + Color5 * 0.4 + ColorGray4 * 0.2
             ColorBg1 = New MyColor(190, Color7)
+
+            ColorAccent = New MyColor().FromHSL2(340, 82, 76)
+            ColorAccent2 = New MyColor().FromHSL2(268, 70, 82)
 
             ColorSemiTransparent = New MyColor(1, Color8)
             Application.Current.Resources("ColorBrush1") = New SolidColorBrush(Color1)
@@ -105,6 +112,9 @@ Friend Module ModSecret
             Application.Current.Resources("ColorObject8") = CType(Color8, Color)
             Application.Current.Resources("ColorObjectBg0") = CType(ColorBg0, Color)
             Application.Current.Resources("ColorObjectBg1") = CType(ColorBg1, Color)
+            Application.Current.Resources("ColorBrushAccent") = New SolidColorBrush(ColorAccent)
+            Application.Current.Resources("ColorBrushAccent2") = New SolidColorBrush(ColorAccent2)
+            Application.Current.Resources("ColorObjectAccent") = CType(ColorAccent, Color)
             ThemeRefreshMain()
         Catch ex As Exception
             Logger.Error(ex, "刷新主题颜色失败", LogBehavior.Toast)
@@ -117,22 +127,22 @@ Friend Module ModSecret
             '顶部条背景
             'fork 定制：对角渐变，左侧略亮、右下更深，让标题栏更有纵深
             Dim Brush = New LinearGradientBrush With {.EndPoint = New Point(1, 0.9), .StartPoint = New Point(0, 0)}
-            Dim Deltas = ColorHueTopbarDelta.Switch(Function(d) New Integer() {-d, 0, d}, Function(d) d)
-            Brush.GradientStops.Add(New GradientStop With {.Offset = 0, .Color = New MyColor().FromHSL2(ColorHue + Deltas(0), ColorSat, 54 + ColorLightAdjust)})
-            Brush.GradientStops.Add(New GradientStop With {.Offset = 0.45, .Color = New MyColor().FromHSL2(ColorHue + Deltas(1), ColorSat, 47 + ColorLightAdjust)})
-            Brush.GradientStops.Add(New GradientStop With {.Offset = 1, .Color = New MyColor().FromHSL2(ColorHue + Deltas(2), ColorSat, 41 + ColorLightAdjust)})
+            'fork 定制：天蓝 -> 蓝紫 -> 樱花粉 的三段渐变，二次元天空感
+            Brush.GradientStops.Add(New GradientStop With {.Offset = 0, .Color = New MyColor().FromHSL2(ColorHue, ColorSat, 56 + ColorLightAdjust)})
+            Brush.GradientStops.Add(New GradientStop With {.Offset = 0.55, .Color = New MyColor().FromHSL2(ColorHue + 30, ColorSat * 0.82, 50 + ColorLightAdjust)})
+            Brush.GradientStops.Add(New GradientStop With {.Offset = 1, .Color = New MyColor().FromHSL2(335, 60, 57 + ColorLightAdjust)})
             FrmMain.PanTitle.Background = Brush
             FrmMain.PanTitle.Background.Freeze()
             '主页面背景
             If Settings.Get(Of Boolean)("UiBackgroundColorful") Then
-                'fork 定制：竖向柔和渐变，顶部更浅、底部略深，整体更通透
+                'fork 定制：二次元渐变背景，天蓝白 -> 樱花粉白 -> 薰衣草白
                 Brush = New LinearGradientBrush With {.EndPoint = New Point(0.5, 1), .StartPoint = New Point(0.5, 0)}
-                Brush.GradientStops.Add(New GradientStop With {.Offset = 0, .Color = New MyColor().FromHSL2(ColorHue, ColorSat * 0.45, 96)})
-                Brush.GradientStops.Add(New GradientStop With {.Offset = 0.55, .Color = New MyColor().FromHSL2(ColorHue - 6, ColorSat * 0.42, 93)})
-                Brush.GradientStops.Add(New GradientStop With {.Offset = 1, .Color = New MyColor().FromHSL2(ColorHue - 12, ColorSat * 0.4, 90)})
+                Brush.GradientStops.Add(New GradientStop With {.Offset = 0, .Color = New MyColor(&HFA, &HFD, &HFF)})
+                Brush.GradientStops.Add(New GradientStop With {.Offset = 0.5, .Color = New MyColor(&HFF, &HF4, &HFA)})
+                Brush.GradientStops.Add(New GradientStop With {.Offset = 1, .Color = New MyColor(&HF4, &HF1, &HFF)})
                 FrmMain.PanForm.Background = Brush
             Else
-                FrmMain.PanForm.Background = New MyColor(245, 245, 245)
+                FrmMain.PanForm.Background = New MyColor(250, 250, 253)
             End If
             FrmMain.PanForm.Background.Freeze()
         End Sub)
