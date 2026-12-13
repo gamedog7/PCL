@@ -64,7 +64,7 @@
 安卓版是另一套独立工程，启动内核用 [Zalith Launcher 2](https://github.com/ZalithLauncher/ZalithLauncher2)（PojavLauncher 启动核心），默认学院蓝配色、PCL 风格图标，功能和 Zalith 原版对齐。
 
 - 源码：<https://github.com/gamedog7/PCL-Android>
-- 下载：同一个 Releases 页面里的 `PCL-2.99.1.1-fork.11-android.apk`
+- 下载：同一个 Releases 页面里的 `PCL-2.99.1.1-fork.11-android.apk`（通用包）或 `PCL-2.99.1.1-fork.11-android-arm64-v8a.apk`（体积小一半）
 - 要求：Android 8.0（API 26）及以上；优先装 `arm64-v8a`，`all` 是通用包
 - 签名：本项目自签名，和 Zalith 官方版不能互相覆盖安装
 - 更新策略：以后每次发版，同一个 release 里同时挂 Windows 的 `.exe` 和安卓的 `.apk`
