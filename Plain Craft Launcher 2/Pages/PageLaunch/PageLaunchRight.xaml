@@ -9,6 +9,22 @@
         <StackPanel Name="PanMain" Margin="25,25,25,10" Grid.IsSharedSizeScope="True">
             <local:MyHint x:Name="PanHint" RelativeSetup="HintSnapshot" Theme="Blue" CanClose="True" Margin="0,0,0,15"
                           Text="快照版 PCL 包含尚未正式发布的测试功能，仅限赞助者自己使用。&#xa;请不要随意发给其他人，或是用来制作整合包哦！" />
+            <Grid Height="108" Margin="0,0,0,15" ClipToBounds="True">
+                <Border CornerRadius="6">
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                            <GradientStop Color="#FF1E4FA8" Offset="0" />
+                            <GradientStop Color="#FF2E6BE6" Offset="0.55" />
+                            <GradientStop Color="#FF4FC3F7" Offset="1" />
+                        </LinearGradientBrush>
+                    </Border.Background>
+                </Border>
+                <Image Source="/Plain Craft Launcher 2;component/Images/MascotStand.png" Height="146" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,26,-26" Stretch="Uniform" IsHitTestVisible="False" />
+                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Left" Margin="24,0,0,0">
+                    <TextBlock Text="学园事务局" FontSize="23" FontWeight="Bold" Foreground="#FFFFFFFF" />
+                    <TextBlock Text="蔚蓝档案风主题 · 启动 / 联机 / 下载，全在这页" FontSize="12" Foreground="#CCFFFFFF" Margin="1,7,0,0" />
+                </StackPanel>
+            </Grid>
             <StackPanel x:Name="PanCustom">
             </StackPanel>
             <local:MyCard Margin="0,0,0,15" Title="启动日志" x:Name="PanLog">

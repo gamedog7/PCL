@@ -13,17 +13,17 @@
                 <Border CornerRadius="16">
                     <Border.Background>
                         <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                            <GradientStop Color="#FFF4FAFF" Offset="0" />
-                            <GradientStop Color="#FFFFF2F9" Offset="0.55" />
-                            <GradientStop Color="#FFF3EFFF" Offset="1" />
+                            <GradientStop Color="#FF1E4FA8" Offset="0" />
+                            <GradientStop Color="#FF2E6BE6" Offset="0.5" />
+                            <GradientStop Color="#FF4FC3F7" Offset="1" />
                         </LinearGradientBrush>
                     </Border.Background>
                 </Border>
                 <Image Source="/Plain Craft Launcher 2;component/Images/MascotStand.png" Height="200" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,46,0" Stretch="Uniform" IsHitTestVisible="False" />
                 <StackPanel VerticalAlignment="Center" HorizontalAlignment="Left" Margin="32,0,0,0">
-                    <TextBlock Text="百宝箱" FontSize="32" FontWeight="Bold" Foreground="#FF2E6FB7" />
-                    <TextBlock Text="二次元主题 · 小工具合集" FontSize="14" Foreground="#FF5A86B4" Margin="2,8,0,0" />
-                    <TextBlock Text="内存优化 / 垃圾清理 / 今日人品 / 自定义下载" FontSize="12" Foreground="#FF7A9CBE" Margin="2,12,0,0" />
+                    <TextBlock Text="百宝箱" FontSize="32" FontWeight="Bold" Foreground="#FFFFFFFF" />
+                    <TextBlock Text="蔚蓝档案风 · 学园小工具合集" FontSize="14" Foreground="#E6FFFFFF" Margin="2,8,0,0" />
+                    <TextBlock Text="内存优化 / 垃圾清理 / 今日人品 / 自定义下载" FontSize="12" Foreground="#BFFFFFFF" Margin="2,12,0,0" />
                 </StackPanel>
             </Grid>
 
