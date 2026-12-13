@@ -3,7 +3,7 @@
 基于 [Meloong-Git/PCL](https://github.com/Meloong-Git/PCL) 2.99.1.1 的第三方修改版：把官方陆续下线的功能接回来，换成学院蓝 + 看板娘的界面，并把下载和启动都提速。
 
 - 最新版本：**2.99.1.1-fork.11**
-- 下载：[GitHub Releases](https://github.com/gamedog7/PCL/releases)
+- 下载：[2.99.1.1-fork.11（Windows + 安卓）](https://github.com/gamedog7/PCL/releases/tag/2.99.1.1-fork.11-android)
 - 平台：Windows 7 SP1 及以上，需要 .NET Framework 4.8；另有 **安卓版**（见下文）
 - 性质：第三方 fork，非官方版本，请优先支持原版 PCL
 - B 站：[空间地址](https://space.bilibili.com/3546881030359644)
