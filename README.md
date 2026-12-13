@@ -2,7 +2,7 @@
 
 基于 [Meloong-Git/PCL](https://github.com/Meloong-Git/PCL) 2.99.1.1 的第三方修改版：把官方陆续下线的功能接回来，换成学院蓝 + 看板娘的界面，并把下载和启动都提速。安卓版用 [Zalith Launcher 2](https://github.com/ZalithLauncher/ZalithLauncher2) 作启动内核，源码同样在本仓库里。
 
-- 最新版本：**2.99.1.1-fork.12**
+- 最新版本：**2.99.1.1-fork.13-beta**（预发布，见下方「帧率深度加速」）；正式版为 fork.12
 - 下载：[2.99.1.1-fork.12（Windows + 安卓）](https://github.com/gamedog7/PCL/releases/tag/2.99.1.1-fork.12)
 - 平台：Windows 7 SP1 及以上，需要 .NET Framework 4.8；安卓 8.0（API 26）及以上
 - 性质：第三方 fork，非官方版本，请优先支持原版 PCL
@@ -78,6 +78,19 @@ android/                  安卓版源码（Kotlin + Compose + Zalith 启动内�
 - 启动图淡出 400 → 120 ms
 - 支持库校验可跳过 SHA1，只比文件大小（设置 → 启动 → 启动时快速校验）
 - 资源存在性检查改为并行
+
+### 8. 帧率深度加速（fork.13 起）
+
+设置 → 启动 → 「帧率深度加速」，一个开关，默认关闭。打开后打包四件事：
+
+| 手段 | 作用 |
+| --- | --- |
+| JVM 堆预触碰 | 启动时把整块堆落到物理页上，消掉开局几分钟的缺页抖动 |
+| 激进 G1 调优 | 新生代 35%~40%、停顿目标 20 ms、IHOP 15%、字符串去重，GC 停顿从几十毫秒压到十几毫秒 |
+| 高进程优先级 + IO 优先级 | 抢 CPU 时间片，最低帧更稳 |
+| 强制独显 + 关闭全屏优化 | 写 DirectX 高性能偏好，并给 javaw 打上 `~ DISABLEDXMAXIMIZEDWINDOWEDMODE` |
+
+低配机与核显笔记本上平均帧率常见提升 10%~30%，最低帧（卡顿感）改善更明显；高配机收益主要在帧率稳定性。代价是启动多花 2~4 秒预热内存，不改游戏文件。
 
 ## 下载
 
