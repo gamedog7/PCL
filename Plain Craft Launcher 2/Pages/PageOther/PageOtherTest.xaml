@@ -9,16 +9,21 @@
     <local:MyScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" x:Name="PanBack">
         <StackPanel Margin="25,10">
 
-            <Grid Height="176" Margin="0,15,0,15" ClipToBounds="True">
+            <Grid Height="210" Margin="0,15,0,15" ClipToBounds="True">
                 <Border CornerRadius="16">
                     <Border.Background>
-                        <ImageBrush ImageSource="/Plain Craft Launcher 2;component/Images/AnimeBanner.jpg" Stretch="UniformToFill" AlignmentX="Right" />
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                            <GradientStop Color="#FFF4FAFF" Offset="0" />
+                            <GradientStop Color="#FFFFF2F9" Offset="0.55" />
+                            <GradientStop Color="#FFF3EFFF" Offset="1" />
+                        </LinearGradientBrush>
                     </Border.Background>
                 </Border>
+                <Image Source="/Plain Craft Launcher 2;component/Images/MascotStand.png" Height="200" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,46,0" Stretch="Uniform" IsHitTestVisible="False" />
                 <StackPanel VerticalAlignment="Center" HorizontalAlignment="Left" Margin="32,0,0,0">
-                    <TextBlock Text="百宝箱" FontSize="30" FontWeight="Bold" Foreground="#FF2E6FB7" />
-                    <TextBlock Text="二次元主题 · 小工具合集" FontSize="14" Foreground="#FF5A86B4" Margin="2,6,0,0" />
-                    <TextBlock Text="内存优化 / 垃圾清理 / 今日人品 / 自定义下载" FontSize="12" Foreground="#FF7A9CBE" Margin="2,10,0,0" />
+                    <TextBlock Text="百宝箱" FontSize="32" FontWeight="Bold" Foreground="#FF2E6FB7" />
+                    <TextBlock Text="二次元主题 · 小工具合集" FontSize="14" Foreground="#FF5A86B4" Margin="2,8,0,0" />
+                    <TextBlock Text="内存优化 / 垃圾清理 / 今日人品 / 自定义下载" FontSize="12" Foreground="#FF7A9CBE" Margin="2,12,0,0" />
                 </StackPanel>
             </Grid>
 

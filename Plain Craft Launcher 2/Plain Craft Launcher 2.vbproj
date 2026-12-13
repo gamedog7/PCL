@@ -761,6 +761,8 @@
     <Resource Include="Images\Heads\LTCat.jpg" />
     <Resource Include="Images\AnimeBanner.jpg" />
     <Resource Include="Images\AnimeBack.jpg" />
+    <Resource Include="Images\MascotStand.png" />
+    <Resource Include="Images\MascotSit.png" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Resources\Newtonsoft.Json.dll" />
