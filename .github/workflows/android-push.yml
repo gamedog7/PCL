@@ -1,14 +1,18 @@
-name: Build CI
+name: Android Debug
 
 on:
   push:
     branches:
-      - '**'
+      - main
+      - 'fork**'
+    paths:
+      - 'android/**'
+      - '.github/workflows/android-*.yml'
   workflow_dispatch:
 
 jobs:
   Build:
-    uses: ./.github/workflows/build.yml
+    uses: ./.github/workflows/android-build.yml
     with:
       variant: Debug
     secrets:

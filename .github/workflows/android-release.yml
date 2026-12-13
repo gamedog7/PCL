@@ -1,16 +1,17 @@
-name: Android CI
+name: Android Release
 
 on:
   release:
     types:
       - published
+  workflow_dispatch:
 
 permissions:
   contents: write
 
 jobs:
   Build:
-    uses: ./.github/workflows/build.yml
+    uses: ./.github/workflows/android-build.yml
     with:
       variant: Release
     secrets:
@@ -23,7 +24,7 @@ jobs:
   Upload-to-Release:
     needs: Build
     runs-on: ubuntu-latest
-    if: success()
+    if: github.event_name == 'release' && success()
 
     steps:
       - name: Checkout
@@ -71,14 +72,30 @@ jobs:
                 fail=1
               fi
             done
-          done < ZalithLauncher/legal-docs.sha256
+          done < android/ZalithLauncher/legal-docs.sha256
           exit $fail
+
+      - name: Rename APKs
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          for apk in ./apks/*.apk; do
+            base="$(basename "$apk")"
+            case "$base" in
+              *-arm64-v8a.apk) abi="-arm64-v8a" ;;
+              *-armeabi-v7a.apk) abi="-armeabi-v7a" ;;
+              *-x86_64.apk) abi="-x86_64" ;;
+              *-x86.apk) abi="-x86" ;;
+              *) abi="" ;;
+            esac
+            cp "$apk" "./apks/PCL-${version}-android${abi}.apk"
+          done
+          rm -f ./apks/PCLAndroid-*.apk
 
       - name: Upload To Release
         uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ github.event.release.tag_name }}
           files: |
-            ./apks/*.apk
+            ./apks/PCL-*.apk
             ./mappings/*.txt
           fail_on_unmatched_files: true
