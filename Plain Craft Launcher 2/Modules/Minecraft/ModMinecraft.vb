@@ -1803,7 +1803,7 @@ OnLoaded:
     ''' <summary>
     ''' 获取版本所需支持库文件的 NetFile。
     ''' </summary>
-    Public Function McLibNetFilesFromInstance(Instance As McInstance) As List(Of NetFile)
+    Public Function McLibNetFilesFromInstance(Instance As McInstance, Optional SkipHash As Boolean = False) As List(Of NetFile)
         If Not Instance.IsLoaded Then Instance.Load()
         Dim Result As New List(Of NetFile)
 
@@ -1818,7 +1818,7 @@ OnLoaded:
         End Try
 
         'Library 文件
-        Result.AddRange(McLibNetFilesFromTokens(McLibListGet(Instance, False)))
+        Result.AddRange(McLibNetFilesFromTokens(McLibListGet(Instance, False), SkipHash:=SkipHash))
 
         '统一通行证文件
         If Settings.Get(Of Integer)("VersionServerLogin", Instance:=Instance) = 3 Then
@@ -1884,7 +1884,7 @@ OnLoaded:
     ''' <summary>
     ''' 将 McLibToken 列表转换为 NetFile。
     ''' </summary>
-    Public Function McLibNetFilesFromTokens(Libs As List(Of McLibEntry), Optional CustomMcFolder As String = Nothing) As List(Of NetFile)
+    Public Function McLibNetFilesFromTokens(Libs As List(Of McLibEntry), Optional CustomMcFolder As String = Nothing, Optional SkipHash As Boolean = False) As List(Of NetFile)
         CustomMcFolder = If(CustomMcFolder, McFolderSelected)
         Dim Result As New List(Of NetFile)
         '获取
@@ -1893,6 +1893,9 @@ OnLoaded:
             Dim Checker As FileChecker
             If Token.Name.ContainsIgnoreCase("labymod") Then
                 Checker = New FileChecker '不检查 LabyMod 的文件，它们提供的文件校验信息是错的（#3225）
+            ElseIf SkipHash Then
+                'fork 定制：快速校验只比对大小，不读文件算 SHA1
+                Checker = New FileChecker With {.ActualSize = If(Token.Size = 0, -1, Token.Size)}
             Else
                 Checker = New FileChecker With {.ActualSize = If(Token.Size = 0, -1, Token.Size), .Hash = Token.SHA1}
             End If
@@ -2106,13 +2109,23 @@ OnLoaded:
             AssetsList = McAssetsListGet(Instance)
             Dim Token As McAssetsToken
             If ProgressFeed IsNot Nothing Then ProgressFeed.Progress = 0.04
+            'fork 定制：并行检查资源文件是否存在，大型整合包能省下 1～3 秒
+            Dim ExistsFlags As Boolean()
+            If AssetsList.Count > 0 Then
+                ExistsFlags = New Boolean(AssetsList.Count - 1) {}
+                System.Threading.Tasks.Parallel.For(0, AssetsList.Count,
+                    Sub(i)
+                        Dim CurrentToken = AssetsList(i)
+                        Dim CurrentFile = FileUtils.GetInfo(CurrentToken.LocalPath)
+                        ExistsFlags(i) = CurrentFile.Exists AndAlso (CurrentToken.Size = 0 OrElse CurrentToken.Size = CurrentFile.Length)
+                    End Sub)
+            End If
             For i = 0 To AssetsList.Count - 1
                 '初始化
                 Token = AssetsList(i)
                 If ProgressFeed IsNot Nothing Then ProgressFeed.Progress = 0.05 + 0.94 * i / AssetsList.Count
                 '检查文件是否存在
-                Dim File = FileUtils.GetInfo(Token.LocalPath)
-                If File.Exists AndAlso (Token.Size = 0 OrElse Token.Size = File.Length) Then Continue For
+                If ExistsFlags(i) Then Continue For
                 '文件不存在，添加下载
                 Result.Add(New NetFile(DlSourceAssetsGet($"https://resources.download.minecraft.net/{Left(Token.Hash, 2)}/{Token.Hash}"), Token.LocalPath, New FileChecker With {.ActualSize = If(Token.Size = 0, -1, Token.Size), .Hash = Token.Hash}))
             Next

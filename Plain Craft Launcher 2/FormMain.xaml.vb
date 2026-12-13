@@ -413,7 +413,7 @@ Public Class FormMain
         'MinHeight = 50
         'MinWidth = 50
         Topmost = False
-        If FrmStart IsNot Nothing Then FrmStart.Close(New TimeSpan(0, 0, 0, 0, 400 / AniSpeed))
+        If FrmStart IsNot Nothing Then FrmStart.Close(New TimeSpan(0, 0, 0, 0, 120 / AniSpeed))
         '更改窗口
         Top = (GetWPFSize(My.Computer.Screen.WorkingArea.Height) - Height) / 2
         Left = (GetWPFSize(My.Computer.Screen.WorkingArea.Width) - Width) / 2
@@ -422,10 +422,10 @@ Public Class FormMain
         Dim HwndSource As Interop.HwndSource = PresentationSource.FromVisual(Me)
         HwndSource.AddHook(New Interop.HwndSourceHook(AddressOf WndProc))
         AniStart({
-            AaCode(Sub() AniControlEnabled -= 1, 50),
-            AaOpacity(Me, Settings.Get(Of Integer)("UiLauncherTransparent") / 1000 + 0.4, 250, 100),
-            AaDouble(Sub(i) TransformPos.Y += i, -TransformPos.Y, 600, 100, New AniEaseOutBack(AniEasePower.Weak)),
-            AaDouble(Sub(i) TransformRotate.Angle += i, -TransformRotate.Angle, 500, 100, New AniEaseOutBack(AniEasePower.Weak)),
+            AaCode(Sub() AniControlEnabled -= 1, 20),
+            AaOpacity(Me, Settings.Get(Of Integer)("UiLauncherTransparent") / 1000 + 0.4, 150, 0),
+            AaDouble(Sub(i) TransformPos.Y += i, -TransformPos.Y, 300, 0, New AniEaseOutBack(AniEasePower.Weak)),
+            AaDouble(Sub(i) TransformRotate.Angle += i, -TransformRotate.Angle, 260, 0, New AniEaseOutBack(AniEasePower.Weak)),
             AaCode(
             Sub()
                 PanBack.RenderTransform = Nothing
@@ -694,6 +694,24 @@ Public Class FormMain
         WindowState = WindowState.Minimized
     End Sub
 
+    ''' <summary>
+    ''' fork 定制：强制套用内置学园壁纸（清空自定义图或首次启动时调用）。
+    ''' </summary>
+    Public Shared Sub ApplyBuiltinWallpaper()
+        If FrmMain Is Nothing Then Return
+        Try
+            FrmMain.ImgBack.Background = New MyBitmap(PathImage & "AnimeBack.jpg")
+            FrmMain.ImgBack.Tag = "AnimeBack"
+            FrmMain.ImgBack.Visibility = Visibility.Visible
+            FrmMain.ImgBack.Opacity = 0.42
+            FrmMain.ImgBack.Effect = Nothing
+            FrmMain.ImgBack.Margin = New Thickness(0)
+            Logger.Info("已加载内置学园壁纸")
+        Catch ex As Exception
+            Logger.Warn(ex, "加载内置学园壁纸失败")
+        End Try
+    End Sub
+
     '背景图片与标题栏
     Public Shared Sub UpdateBackgroundAndTitleBar(Value) '从设置更新
         If FrmMain Is Nothing OrElse Not FrmMain.IsLoaded Then Return
@@ -704,7 +722,7 @@ Public Class FormMain
         '背景图片透明度
         ImgBack.Opacity = Settings.Get(Of Integer)("UiBackgroundOpacity") / 1000
         'fork 定制：内置壁纸始终保持淡背景，避免跟着不透明度设置变得过浓
-        If Equals(ImgBack.Tag, "AnimeBack") Then ImgBack.Opacity = Math.Min(ImgBack.Opacity, 0.18)
+        If Equals(ImgBack.Tag, "AnimeBack") Then ImgBack.Opacity = Math.Min(ImgBack.Opacity, 0.42)
         '背景图片模糊
         Dim BlurRadius As Double = Settings.Get(Of Integer)("UiBackgroundBlur") + 1
         If BlurRadius = 1 Then
@@ -769,19 +787,9 @@ Public Class FormMain
                     Brush.AlignmentY = AlignmentY.Bottom
             End Select
         End If
-        'fork 定制：没有自定义背景图时，铺一张内置的二次元壁纸；压得很淡，保证正文可读
+        'fork 定制：没有自定义背景图时，铺一张内置的学园壁纸
         If ImgBack.Background Is Nothing AndAlso Settings.Get(Of Boolean)("UiBackgroundAnime") Then
-            Try
-                ImgBack.Background = New MyBitmap(PathImage & "AnimeBack.jpg")
-                ImgBack.Tag = "AnimeBack"
-                ImgBack.Visibility = Visibility.Visible
-                ImgBack.Opacity = 0.18
-                ImgBack.Effect = Nothing
-                ImgBack.Margin = New Thickness(0)
-                Logger.Info("已加载内置二次元背景")
-            Catch ex As Exception
-                Logger.Warn(ex, "加载内置二次元背景失败")
-            End Try
+            ApplyBuiltinWallpaper()
         End If
         '标题栏显示类型
         Select Case Settings.Get(Of Integer)("UiLogoType")

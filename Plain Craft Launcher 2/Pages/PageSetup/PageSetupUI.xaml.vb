@@ -120,11 +120,18 @@ Public Class PageSetupUI
             '加载
             If Not Pic.Any() Then
                 If Refresh Then
-                    If FrmMain.ImgBack.Visibility = Visibility.Collapsed Then
-                        If IsHint Then Hint("未检测到可用背景图片！", HintType.Red)
+                    'fork 定制：没有自定义图时回落到内置学园壁纸，而不是直接隐藏背景层
+                    If Settings.Get(Of Boolean)("UiBackgroundAnime") Then
+                        FormMain.ApplyBuiltinWallpaper()
+                        FrmMain.UpdateBackgroundAndTitleBar()
+                        If IsHint Then Hint("已套用内置学园壁纸", HintType.Blue, False)
                     Else
-                        FrmMain.ImgBack.Visibility = Visibility.Collapsed
-                        If IsHint Then Hint("背景图片已清除！", HintType.Green)
+                        If FrmMain.ImgBack.Visibility = Visibility.Collapsed Then
+                            If IsHint Then Hint("未检测到可用背景图片！", HintType.Red)
+                        Else
+                            FrmMain.ImgBack.Visibility = Visibility.Collapsed
+                            If IsHint Then Hint("背景图片已清除！", HintType.Green)
+                        End If
                     End If
                 End If
                 If Not IsNothing(FrmSetupUI) Then FrmSetupUI.BackgroundRefreshUI(False, 0)

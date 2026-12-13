@@ -143,6 +143,7 @@
                                         ToolTip="高度的模糊会严重掉帧，请谨慎。&#13;不建议在制作整合包时开启模糊，以确保 PCL 在低性能电脑上可以流畅运行。" />
                     </Grid>
                     <local:MyCheckBox local:SettingService.Key="UiBackgroundColorful" Text="叠加彩色背景" Margin="-1,0,0,8" Height="22" />
+                    <local:MyCheckBox local:SettingService.Key="UiBackgroundAnime" Text="内置学园壁纸（没有自定义背景图时生效）" Margin="-1,0,0,8" Height="22" ToolTip="没有在 PCL\Pictures 放置自定义背景图时，铺一张内置的蔚蓝档案风学园壁纸。&#xa;放入自定义背景图后会自动让位给自定义图。" />
                     <Grid Height="35" Margin="0,2,0,0">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto" SharedSizeGroup="Button" />
