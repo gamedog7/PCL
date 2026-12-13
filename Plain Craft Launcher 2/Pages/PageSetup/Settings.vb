@@ -106,6 +106,7 @@ Public Class Settings
         New Setting("LaunchAdvanceDisableLUA", False),
         New Setting("LaunchAdvanceGraphicCard", True, Source:=Sources.Registry),
         New Setting("LaunchAdvanceGC", 4),
+        New Setting("LaunchDeepBoost", False, Source:=Sources.Registry),
         New Setting("LaunchFastVerify", True),
         New Setting("LaunchRamType", 0, OnChanged:=AddressOf PageSetupLaunch.UpdateRamType),
         New Setting("LaunchRamCustom", 15),

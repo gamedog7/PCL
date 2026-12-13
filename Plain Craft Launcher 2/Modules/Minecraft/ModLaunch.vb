@@ -1366,6 +1366,34 @@ NextInstance:
             End If
         End If
 
+        '帧率深度加速（fork.13）：更激进的 GC 与堆行为调优
+        If Settings.Get(Of Boolean)("LaunchDeepBoost") Then
+            '清掉与之冲突的同名参数，避免出现两份互相打架的值
+            Args = Args.Where(Function(a) Not a.RegexCheck(
+                "( )*-XX:[+-]?(AlwaysPreTouch|DisableExplicitGC|UseStringDeduplication|G1\w+Percent|G1\w+Size|MaxGCPauseMillis|SurvivorRatio|MaxTenuringThreshold)")).ToList
+            Dim BoostUseG1 As Boolean = Args.Any(Function(a) a.RegexCheck("( )*-XX:+UseG1GC"))
+            '堆在启动时一次性触碰完，避免前几分钟的缺页抖动
+            Args.Add("-XX:+AlwaysPreTouch")
+            '堵住 Mod 主动触发的全局 Full GC
+            Args.Add("-XX:+DisableExplicitGC")
+            Args.Add("-Dsun.rmi.dgc.server.gcInterval=3600000")
+            Args.Add("-Dsun.rmi.dgc.client.gcInterval=3600000")
+            If BoostUseG1 Then
+                Args.Add("-XX:G1NewSizePercent=35")
+                Args.Add("-XX:G1MaxNewSizePercent=40")
+                Args.Add("-XX:G1ReservePercent=20")
+                Args.Add("-XX:G1HeapRegionSize=32M")
+                Args.Add("-XX:MaxGCPauseMillis=20")
+                Args.Add("-XX:G1RSetUpdatingPauseTimePercent=5")
+                Args.Add("-XX:InitiatingHeapOccupancyPercent=15")
+                Args.Add("-XX:SurvivorRatio=32")
+                Args.Add("-XX:MaxTenuringThreshold=1")
+                If McLaunchJavaSelected.Version.Major >= 8 Then Args.Add("-XX:+UseStringDeduplication")
+            End If
+            Dim BoostModeName As String = If(BoostUseG1, "G1 激进调优", "ZGC 堆预触碰")
+            McLaunchLog("帧率深度加速：已注入 JVM 参数（" & BoostModeName & "）")
+        End If
+
         Args.Remove("-XX:MaxDirectMemorySize=256M") '#3511 的清理
 
 #End Region
@@ -1743,8 +1771,8 @@ NextInstance:
 
     Private Sub McLaunchPrerun()
 
-        '使用高性能显卡
-        If Settings.Get(Of Boolean)("LaunchAdvanceGraphicCard") Then
+        '使用高性能显卡（深度加速开启时强制走独显，即使用户关掉了单独的显卡选项）
+        If Settings.Get(Of Boolean)("LaunchAdvanceGraphicCard") OrElse Settings.Get(Of Boolean)("LaunchDeepBoost") Then
             Try
                 SetGPUPreference(McLaunchJavaSelected.JavaExePath)
                 SetGPUPreference(PathExe)
@@ -1763,6 +1791,16 @@ NextInstance:
                         Logger.Error(exx, "调整显卡设置失败，Minecraft 可能会使用默认显卡运行", LogBehavior.Toast)
                     End Try
                 End If
+            End Try
+        End If
+
+        '帧率深度加速：关掉 Java 的全屏优化
+        If Settings.Get(Of Boolean)("LaunchDeepBoost") Then
+            Try
+                SetFullscreenOptimizationDisabled(McLaunchJavaSelected.JavaExePath)
+                McLaunchLog("帧率深度加速：已为该 Java 关闭全屏优化")
+            Catch ex As Exception
+                Logger.Warn(ex, "关闭全屏优化失败，游戏仍可正常启动")
             End Try
         End If
 
@@ -2128,13 +2166,19 @@ IgnoreCustomSkin:
         '进程优先级处理
         Try
             GameProcess.PriorityBoostEnabled = True
-            Select Case Settings.Get(Of Integer)("LaunchArgumentPriority")
+            If Settings.Get(Of Boolean)("LaunchDeepBoost") Then
+                '深度加速直接拉到高优先级，不再受启动选项里的手动设置影响
+                GameProcess.PriorityClass = ProcessPriorityClass.High
+                McLaunchLog("帧率深度加速：游戏进程优先级已提升到「高」")
+            Else
+                Select Case Settings.Get(Of Integer)("LaunchArgumentPriority")
                 Case 0 '高
                     GameProcess.PriorityClass = ProcessPriorityClass.AboveNormal
                 Case 2 '低
                     GameProcess.PriorityClass = ProcessPriorityClass.BelowNormal
                 Case Else '中
-            End Select
+                End Select
+            End If
         Catch ex As Exception
             Logger.Error(ex, "设置进程优先级失败")
         End Try

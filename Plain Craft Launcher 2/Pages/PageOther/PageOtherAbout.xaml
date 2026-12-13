@@ -1675,7 +1675,7 @@
                     <TextBlock TextWrapping="Wrap" FontSize="13" Margin="0,6,0,0" Text="• 百宝箱：内存优化、垃圾清理、今日人品、自定义下载" />
                     <TextBlock TextWrapping="Wrap" FontSize="13" Margin="0,6,0,0" Text="• 下载提速：默认 128 线程 + 64 KB 缓冲 + BMCLAPI 镜像" />
                     <TextBlock TextWrapping="Wrap" FontSize="13" Margin="0,6,0,0" Text="• 启动提速：动画砍半，支持库校验可跳过 SHA1" />
-                    <TextBlock TextWrapping="Wrap" FontSize="12" Opacity="0.55" Margin="0,14,0,0" Text="版本 2.99.1.1-fork.12 · 基于 Meloong-Git/PCL 2.99.1.1 修改 · 下载镜像节点可选 · 请支持原版与正版游戏" />
+                    <TextBlock TextWrapping="Wrap" FontSize="12" Opacity="0.55" Margin="0,14,0,0" Text="版本 2.99.1.1-fork.13 · 基于 Meloong-Git/PCL 2.99.1.1 修改 · 新增帧率深度加速 · 请支持原版与正版游戏" />
                 </StackPanel>
             </local:MyCard>
             <local:MyCard Margin="0,15,0,25" Title="看板娘">

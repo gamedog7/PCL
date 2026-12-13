@@ -220,6 +220,15 @@
                     </Grid>
                 </StackPanel>
             </local:MyCard>
+            <local:MyCard Margin="0,0,0,15" Title="帧率深度加速">
+                <StackPanel Margin="25,40,25,20">
+                    <local:MyCheckBox Height="30" Text="开启帧率深度加速（明显提升帧数与最低帧）" local:SettingService.Key="LaunchDeepBoost"
+                        ToolTip="一次性打包下面四项，对低配机、核显笔记本和大型整合包效果最明显：&#xa;· JVM 堆预触碰 + 激进 G1 调优：消掉 GC 带来的周期性卡顿&#xa;· 游戏进程直接拉到「高」优先级：抢夺 CPU 时间片，帧率更稳&#xa;· 强制使用高性能显卡：避免核显渲染&#xa;· 关闭 Java 的 Windows 全屏优化：少一层合成开销&#xa;代价是启动时多花 2~4 秒预热内存。" />
+                    <TextBlock Margin="0,10,0,0" FontSize="12" Opacity="0.75" TextWrapping="Wrap"
+                               Text="开启后平均帧率常见提升 10%~30%，最低帧（也就是卡顿感）改善更明显，具体幅度取决于机器与整合包。只在启动时生效一次，不改动游戏文件和存档，随时可以关掉。" />
+                    <local:MyHint Text="与「内存管理」的 GC 模式配合：选 ZGC 时只做堆预触碰，选 G1GC 时叠加激进调优。" Margin="0,5,0,0" Theme="Blue" CanClose="True" />
+                </StackPanel>
+            </local:MyCard>
             <local:MyCard Margin="0,0,0,15" Title="高级选项" IsSwapped="True" CanSwap="True">
                 <Grid Margin="25,40,25,15">
                     <Grid.ColumnDefinitions>

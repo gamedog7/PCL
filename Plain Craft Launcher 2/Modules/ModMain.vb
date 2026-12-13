@@ -813,6 +813,24 @@ NextFile:
     End Sub
 
     ''' <summary>
+    ''' 为特定程序关闭 Windows 全屏优化。
+    ''' 边框全屏时系统会多走一层 DWM 合成，帧生成时间会明显抖动；关掉后最坏帧耗时下降。
+    ''' 如果失败，则抛出异常。
+    ''' </summary>
+    Public Sub SetFullscreenOptimizationDisabled(Executeable As String)
+        Const REG_KEY As String = "HKEY_CURRENT_USER\Software\Microsoft\Windows NT\CurrentVersion\AppCompatFlags\Layers"
+        Const REG_VALUE As String = "~ DISABLEDXMAXIMIZEDWINDOWEDMODE"
+        '查看现有设置
+        If RegistryUtils.Read(REG_KEY, Executeable).result?.ToString() = REG_VALUE Then
+            Logger.Info($"无需调整全屏优化：{Executeable}")
+            Return
+        End If
+        '写入新设置
+        RegistryUtils.Write(REG_KEY, Executeable, REG_VALUE)
+        Logger.Info($"已关闭全屏优化：{Executeable}")
+    End Sub
+
+    ''' <summary>
     ''' 对替换标记进行处理。会对替换内容使用 EscapeHandler 进行转义。
     ''' </summary>
     Public Function ArgumentReplace(Text As String, Optional EscapeHandler As Func(Of String, String) = Nothing, Optional ReplaceTime As Boolean = True) As String
