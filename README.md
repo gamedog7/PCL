@@ -4,8 +4,7 @@
 
 - 最新版本：**[2.99.1.1-fork.14-beta](https://github.com/gamedog7/PCL/releases/tag/2.99.1.1-fork.14-beta)**（beta，见下方「帧率深度加速」），Windows exe + 安卓五个 ABI
 - 上一版：**[2.99.1.1-fork.13-beta](https://github.com/gamedog7/PCL/releases/tag/2.99.1.1-fork.13-beta)**
-  - 历史稳定版：**[2.99.1.1-fork.12](https://github.com/gamedog7/PCL/releases/tag/2.99.1.1-fork.12)**
-- 下载：[2.99.1.1-fork.12（Windows + 安卓）](https://github.com/gamedog7/PCL/releases/tag/2.99.1.1-fork.12)
+- 历史稳定版：**[2.99.1.1-fork.12](https://github.com/gamedog7/PCL/releases/tag/2.99.1.1-fork.12)**
 - 平台：Windows 7 SP1 及以上，需要 .NET Framework 4.8；安卓 8.0（API 26）及以上
 - 性质：第三方 fork，非官方版本，请优先支持原版 PCL
 - B 站：[空间地址](https://space.bilibili.com/3546881030359644)
