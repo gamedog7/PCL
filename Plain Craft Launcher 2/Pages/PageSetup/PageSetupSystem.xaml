@@ -46,6 +46,31 @@
                     </Grid>
                 </StackPanel>
             </local:MyCard>
+            <local:MyCard Margin="0,0,0,15" Title="下载镜像节点">
+                <StackPanel Margin="25,37,25,12">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" SharedSizeGroup="Name" />
+                            <ColumnDefinition />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="28" />
+                            <RowDefinition Height="7" />
+                            <RowDefinition Height="28" />
+                        </Grid.RowDefinitions>
+                        <TextBlock VerticalAlignment="Center" HorizontalAlignment="Left" Text="镜像节点" Margin="0,0,25,0" />
+                        <local:MyComboBox x:Name="ComboDownloadMirror" Grid.ColumnSpan="2" local:SettingService.Key="ToolDownloadMirror" Grid.Column="1"
+                                          ToolTip="BMCLAPI 官方节点在国内速度稳定；如果你有自建的 BMCLAPI 兼容镜像，可以选“自定义”并填写地址。">
+                            <local:MyComboBoxItem Content="BMCLAPI 官方节点（默认）" IsSelected="True" />
+                            <local:MyComboBoxItem Content="BMCLAPI 备用节点 bmclapi.bangbang93.com" />
+                            <local:MyComboBoxItem Content="自定义（在下方填写地址）" />
+                        </local:MyComboBox>
+                        <TextBlock Grid.Row="2" VerticalAlignment="Center" HorizontalAlignment="Left" Text="自定义地址" Margin="0,0,25,0" />
+                        <local:MyTextBox x:Name="TextDownloadMirrorCustom" Grid.Row="2" Grid.ColumnSpan="2" Grid.Column="1" local:SettingService.Key="ToolDownloadMirrorCustom"
+                                         HintText="https://bmclapi2.bangbang93.com" ToolTip="需兼容 BMCLAPI 的路径格式，留空则使用官方节点。" />
+                    </Grid>
+                </StackPanel>
+            </local:MyCard>
             <local:MyCard Margin="0,0,0,15" Title="社区资源">
                 <StackPanel Margin="25,37,25,12">
                     <Grid>

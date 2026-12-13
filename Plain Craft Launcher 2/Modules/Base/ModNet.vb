@@ -7,11 +7,39 @@ Public Module ModNet
     ''' <summary>
     ''' 发送一次网络请求并获取返回内容。
     ''' </summary>
+    ''' <summary>
+    ''' 把 BMCLAPI 官方节点地址替换为用户在设置里选择的镜像节点。
+    ''' </summary>
+    Public Function NetMirrorUrl(Url As String) As String
+        If String.IsNullOrEmpty(Url) Then Return Url
+        Dim Base As String = NetMirrorBase()
+        If Base = "https://bmclapi2.bangbang93.com" Then Return Url
+        Return Url.Replace("https://bmclapi2.bangbang93.com", Base)
+    End Function
+
+    ''' <summary>
+    ''' 当前生效的镜像节点根地址。
+    ''' </summary>
+    Public Function NetMirrorBase() As String
+        Select Case Settings.Get(Of Integer)("ToolDownloadMirror")
+            Case 1
+                Return "https://bmclapi.bangbang93.com"
+            Case 2
+                Dim Raw As String = Settings.Get(Of String)("ToolDownloadMirrorCustom").Trim()
+                If Raw = "" Then Return "https://bmclapi2.bangbang93.com"
+                If Not Raw.StartsWithF("http") Then Raw = "https://" & Raw
+                Return Raw.TrimEnd("/"c)
+            Case Else
+                Return "https://bmclapi2.bangbang93.com"
+        End Select
+    End Function
+
     Public Function NetRequestByClient(Url As String, Optional Method As HttpMethod = Nothing,
             Optional Content As Object = Nothing, Optional ContentType As String = Nothing, Optional Accept As String = "*/*",
             Optional Timeout As Integer = 25000, Optional Headers As String(,) = Nothing, Optional RequireJson As Boolean = False,
             Optional Encoding As Encoding = Nothing, Optional SimulateBrowserHeaders As Boolean = False, Optional MakeLog As Boolean = True, Optional MaxBytes As Integer? = Nothing) As String
         If Method Is Nothing Then Method = HttpMethod.Get
+        Url = NetMirrorUrl(Url)
         If MakeLog Then Logger.Info($"发起网络请求（{Method.Method}，{Url}），最大超时 {Timeout}")
         Try
             Dim HeaderDictionary = If(Headers, {}).ToDictionary
@@ -769,7 +797,7 @@ Retry:
         Public Sub New(Urls As IEnumerable(Of String), LocalPath As String, Optional Checker As FileChecker = Nothing, Optional SimulateBrowserHeaders As Boolean = False)
             Dim Sources As New List(Of NetSource)
             Dim Count As Integer = 0
-            Urls = Urls.Distinct.ToArray
+            Urls = Urls.Select(Function(U) NetMirrorUrl(U)).Distinct.ToArray
             For Each Source As String In Urls
                 Sources.Add(New NetSource With {.FailCount = 0, .Url = SecretCdnSign(Source.ReplaceLineEndings("").Trim), .Id = Count, .IsFailed = False, .Ex = Nothing})
                 Count += 1

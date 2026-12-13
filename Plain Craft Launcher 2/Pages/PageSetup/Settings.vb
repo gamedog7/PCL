@@ -117,6 +117,8 @@ Public Class Settings
         New Setting("ToolDownloadThread", 127, Source:=Sources.Registry),
         New Setting("ToolDownloadSpeed", 42, Source:=Sources.Registry, OnChanged:=AddressOf UpdateNetTaskSpeedLimitHigh),
         New Setting("ToolDownloadSource", 1, Source:=Sources.Registry),
+        New Setting("ToolDownloadMirror", 0, Source:=Sources.Registry),
+        New Setting("ToolDownloadMirrorCustom", "", Source:=Sources.Registry),
         New Setting("ToolDownloadVersion", 1, Source:=Sources.Registry),
         New Setting("ToolDownloadTranslate", 0, Source:=Sources.Registry),
         New Setting("ToolDownloadTranslateV2", 1, Source:=Sources.Registry),
