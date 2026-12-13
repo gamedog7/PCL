@@ -1,12 +1,26 @@
-# PCL2 · 蔚蓝档案风 fork
+# PCL2 · 蔚蓝档案风 fork（Windows + 安卓双平台）
 
-基于 [Meloong-Git/PCL](https://github.com/Meloong-Git/PCL) 2.99.1.1 的第三方修改版：把官方陆续下线的功能接回来，换成学院蓝 + 看板娘的界面，并把下载和启动都提速。
+基于 [Meloong-Git/PCL](https://github.com/Meloong-Git/PCL) 2.99.1.1 的第三方修改版：把官方陆续下线的功能接回来，换成学院蓝 + 看板娘的界面，并把下载和启动都提速。安卓版用 [Zalith Launcher 2](https://github.com/ZalithLauncher/ZalithLauncher2) 作启动内核，源码同样在本仓库里。
 
 - 最新版本：**2.99.1.1-fork.12**
 - 下载：[2.99.1.1-fork.12（Windows + 安卓）](https://github.com/gamedog7/PCL/releases/tag/2.99.1.1-fork.12)
-- 平台：Windows 7 SP1 及以上，需要 .NET Framework 4.8；另有 **安卓版**（见下文）
+- 平台：Windows 7 SP1 及以上，需要 .NET Framework 4.8；安卓 8.0（API 26）及以上
 - 性质：第三方 fork，非官方版本，请优先支持原版 PCL
 - B 站：[空间地址](https://space.bilibili.com/3546881030359644)
+
+## 仓库结构
+
+```
+Plain Craft Launcher 2/   Windows 版源码（VB.NET + WPF）
+android/                  安卓版源码（Kotlin + Compose + Zalith 启动内核）
+.github/workflows/
+  build.yml               Windows 版构建（Debug / Release）
+  android-build.yml       安卓版构建（五 ABI 矩阵，可被复调用）
+  android-push.yml        推 android/ 时跑 Debug 包
+  android-release.yml     发布 Release 时自动把 APK 挂上去
+```
+
+两个平台都在本仓库里编译、同一个 Releases 页面下载，不再分仓库。
 
 ## 恢复了什么
 
@@ -38,28 +52,7 @@
 
 实测同一条宽带、同一个资源：官方单线程 0.13 MB/s，本 fork 约 0.99 MB/s。
 
-### 5. 蔚蓝档案风界面
-
-- 学院蓝主色 + 天青点缀，主色调仍是蓝
-- 6 张原创壁纸：学园走廊、教室夕阳、学园天台、图书馆、樱花庭院、夜色校舍
-- 设置页壁纸选择器，点缩略图立即切换，带 150 ms 缩放与描边动画
-- 2 位原创看板娘：主页横幅、更多页、设置侧栏、关于页、壁纸
-- 卡片圆角、阴影、标题栏渐变统一调整
-
-### 6. 启动提速
-
-- 窗口出现动画 600 → 300 ms
-- 启动图淡出 400 → 120 ms
-- 支持库校验可跳过 SHA1，只比文件大小（设置 → 启动 → 启动时快速校验）
-- 资源存在性检查改为并行
-
-## 下载
-
-到 [Releases](https://github.com/gamedog7/PCL/releases) 下载最新的 `PCL-2.99.1.1-fork.12.exe`，双击即用，免安装。
-
-历史版本（fork.6 ~ fork.10）都保留着，没有覆盖。
-
-## 下载镜像节点（fork.12 起）
+### 5. 下载镜像节点（fork.12 起）
 
 设置 → 系统 → 下载 → 下载镜像节点，三档可选：
 
@@ -71,30 +64,74 @@
 
 改写发生在网络请求与下载链接的最底层，所以版本列表、Forge/NeoForge/Fabric/Quilt 版本清单、资源与库文件下载都会跟着走同一个节点，不需要逐项设置。
 
-## 安卓版（PCL × Zalith）
+### 6. 蔚蓝档案风界面
 
-安卓版是另一套独立工程，启动内核用 [Zalith Launcher 2](https://github.com/ZalithLauncher/ZalithLauncher2)（PojavLauncher 启动核心），默认学院蓝配色、PCL 风格图标，功能和 Zalith 原版对齐。
+- 学院蓝主色 + 天青点缀，主色调仍是蓝
+- 6 张原创壁纸：学园走廊、教室夕阳、学园天台、图书馆、樱花庭院、夜色校舍
+- 设置页壁纸选择器，点缩略图立即切换，带 150 ms 缩放与描边动画
+- 2 位原创看板娘：主页横幅、更多页、设置侧栏、关于页、壁纸
+- 卡片圆角、阴影、标题栏渐变统一调整
 
-- 源码：<https://github.com/gamedog7/PCL-Android>
-- 下载：同一个 Releases 页面里的 `PCL-2.99.1.1-fork.12.apk`（通用包）或 `PCL-2.99.1.1-fork.12-arm64-v8a.apk`（体积小一半）
-- 要求：Android 8.0（API 26）及以上；优先装 `arm64-v8a`，`all` 是通用包
+### 7. 启动提速
+
+- 窗口出现动画 600 → 300 ms
+- 启动图淡出 400 → 120 ms
+- 支持库校验可跳过 SHA1，只比文件大小（设置 → 启动 → 启动时快速校验）
+- 资源存在性检查改为并行
+
+## 下载
+
+到 [Releases](https://github.com/gamedog7/PCL/releases) 下载最新的：
+
+| 平台 | 文件 |
+| --- | --- |
+| Windows | `PCL-2.99.1.1-fork.12.exe`，双击即用，免安装 |
+| 安卓（通用） | `PCL-2.99.1.1-fork.12-android.apk` |
+| 安卓（arm64） | `PCL-2.99.1.1-fork.12-android-arm64-v8a.apk`，体积小一半 |
+
+历史版本（fork.6 ~ fork.11）都保留着，没有覆盖。
+
+## 安卓版说明
+
+启动内核沿用 Zalith（PojavLauncher 启动核心），默认学院蓝配色、PCL 风格图标，功能与 Zalith 原版对齐，另外加了：
+
+- 下载页四合一面板：四合一 / Forge / NeoForge / Fabric / Quilt / 衍生版一键筛选
+- 衍生加载器补全：Legacy Fabric、Babric、Quilt、Cleanroom 均有入口与说明
+- 资源平台下载源可选「自定义」，填自建 BMCLAPI 兼容镜像即可
+
+- 源码：本仓库 `android/` 目录
+- 要求：Android 8.0（API 26）及以上；优先装 `arm64-v8a`
 - 签名：本项目自签名，和 Zalith 官方版不能互相覆盖安装
-- 更新策略：以后每次发版，同一个 release 里同时挂 Windows 的 `.exe` 和安卓的 `.apk`
 
 ## 自己编译
 
-### GitHub Actions（推荐）
+### 全自动（推荐）
 
-Fork 本仓库后，Actions 里的 `Build` 工作流会在 push 到 `Plain Craft Launcher 2/**` 时自动跑，产物在对应 run 的 Artifacts 里。
+Fork 本仓库后：
 
-注意：仓库里还有一个模板工作流 `dotnet-desktop.yml`，它缺少本项目需要的依赖，必定失败，看构建结果时请认准 `Build`。
+- 改动 `Plain Craft Launcher 2/**` → `Build` 工作流自动跑，Release 产物是 `Plain Craft Launcher 2.exe`
+- 改动 `android/**` → `Android Debug` 工作流自动跑
+- 在网页上创建一个 Release → `Android Release` 自动编五个 ABI 的 APK 并挂到该 Release 上
 
-### 本地
+注意：仓库里还有一个模板工作流 `dotnet-desktop.yml`，它缺少本项目需要的依赖，必定失败，看构建结果时请认准 `Build` 和 `Android Release`。
+
+### 本地（Windows 版）
 
 1. Visual Studio 2022，安装“.NET 桌面开发”
 2. 打开 `Plain Craft Launcher 2.sln`
 3. 配置选 `Release`，平台 `Any CPU`，生成
 4. 产物在 `Plain Craft Launcher 2/bin/Release/`
+
+### 本地（安卓版）
+
+需要 JDK 21 + Android SDK（NDK 27）+ Rust 工具链（`cargo-ndk`）：
+
+```bash
+cd android
+./gradlew ZalithLauncher:assembleRelease -Darch=arm64
+```
+
+产物在 `android/ZalithLauncher/build/outputs/apk/release/`。
 
 ## 已知限制
 
@@ -106,6 +143,7 @@ Fork 本仓库后，Actions 里的 `Build` 工作流会在 push 到 `Plain Craft
 ## 致谢与许可
 
 - 原项目：[Meloong-Git/PCL](https://github.com/Meloong-Git/PCL)，作者龙腾猫跃；本项目只是第三方修改，请通过[爱发电](https://afdian.com/a/LTCat)支持原作者
+- 安卓版：[ZalithLauncher/ZalithLauncher2](https://github.com/ZalithLauncher/ZalithLauncher2)，GPL-3.0；`android/` 目录沿用其许可证，与 Windows 版源码各自独立
 - 联机模块：[EasyTier](https://github.com/EasyTier/EasyTier)，LGPL-3.0
 - 壁纸与看板娘为本 fork 原创素材
 - 仅用于学习与交流，Minecraft 请购买正版
