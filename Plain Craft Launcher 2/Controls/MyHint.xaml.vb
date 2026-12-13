@@ -99,10 +99,11 @@ Public Class MyHint
     End Property
     Public Property RelativeSetup As String = ""
     Private Sub MyHint_Loaded(sender As Object, e As RoutedEventArgs) Handles Me.Loaded
-        If CanClose AndAlso Settings.Get(Of Boolean)(RelativeSetup) Then Visibility = Visibility.Collapsed
+        '没填存储键就别去读设置，避免带着空键崩掉整个页面
+        If CanClose AndAlso Not String.IsNullOrEmpty(RelativeSetup) AndAlso Settings.Get(Of Boolean)(RelativeSetup) Then Visibility = Visibility.Collapsed
     End Sub
     Private Sub BtnClose_Click(sender As Object, e As EventArgs) Handles BtnClose.Click
-        Settings.SetSafe(RelativeSetup, True)
+        If Not String.IsNullOrEmpty(RelativeSetup) Then Settings.SetSafe(RelativeSetup, True)
         AniDispose(Me, False)
     End Sub
 

@@ -226,7 +226,7 @@
                         ToolTip="一次性打包下面几项，对低配机、核显笔记本和大型整合包效果最明显：&#xa;· 激进 G1 调优：消掉 GC 带来的周期性卡顿&#xa;· 游戏进程直接拉到「高」优先级：抢夺 CPU 时间片，帧率更稳&#xa;· 强制使用高性能显卡：避免核显渲染&#xa;· 关闭 Java 的 Windows 全屏优化：少一层合成开销&#xa;· 关闭 Game DVR 后台录制：画面不再被写进环形缓冲区&#xa;不会预渲染额外帧、不提前把内存压进物理页，也不改你的 options.txt。" />
                     <TextBlock Margin="0,10,0,0" FontSize="12" Opacity="0.75" TextWrapping="Wrap"
                                Text="开启后平均帧率常见提升 10%~30%，最低帧（也就是卡顿感）改善更明显，具体幅度取决于机器与整合包。只在启动时生效一次，不改游戏文件与存档，启动也不会变慢，随时可以关掉。" />
-                    <local:MyHint Text="与「内存管理」的 GC 模式配合：选 G1GC 时叠加激进调优，选 ZGC 时只清理 GC 间隔，不额外改动堆行为。" Margin="0,5,0,0" Theme="Blue" CanClose="True" />
+                    <local:MyHint Text="与「内存管理」的 GC 模式配合：选 G1GC 时叠加激进调优，选 ZGC 时只清理 GC 间隔，不额外改动堆行为。" Margin="0,5,0,0" Theme="Blue" RelativeSetup="HintFpsDeepBoost" CanClose="True" />
                 </StackPanel>
             </local:MyCard>
             <local:MyCard Margin="0,0,0,15" Title="高级选项" IsSwapped="True" CanSwap="True">
