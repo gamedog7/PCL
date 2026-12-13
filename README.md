@@ -1,10 +1,89 @@
-Plain Craft Launcher2
+# PCL2 · 蔚蓝档案风 fork
 
-PCL下载功能恢复
-B站:https://space.bilibili.com/3546881030359644?spm_id_from=333.1007.0.0
-<br/>
+基于 [Meloong-Git/PCL](https://github.com/Meloong-Git/PCL) 2.99.1.1 的第三方修改版：把官方陆续下线的功能接回来，换成学院蓝 + 看板娘的界面，并把下载和启动都提速。
 
-### 相关资源
-- [PCL 下载](https://meloong.com/pcl)：下载可免费使用的正式版 PCL！
-- [PCL 功能投票](https://github.com/Meloong-Git/PCL/discussions/2)：来参加投票吧，开发者会优先处理票数较高的项目！
-- [帮助文档库](https://github.com/LTCatt/PCL2Help)：PCL 内置帮助文档的存储库
+- 最新版本：**2.99.1.1-fork.11**
+- 下载：[GitHub Releases](https://github.com/gamedog7/PCL/releases)
+- 平台：Windows 7 SP1 及以上，需要 .NET Framework 4.8
+- 性质：第三方 fork，非官方版本，请优先支持原版 PCL
+- B 站：[空间地址](https://space.bilibili.com/3546881030359644)
+
+## 恢复了什么
+
+### 1. Minecraft 下载
+
+官方在 2.99.0.0 以合规为由关掉了 MC 下载。本 fork 移除了版本、加载器、整合包下载链路上的下线拦截，安装页恢复可用。
+
+### 2. 联机下载
+
+官方把联机入口强制隐藏（`UiHiddenPageLink` / `UiHiddenSetupLink`），开源版还会在获取配置时直接抛错。本 fork 把这两个开关改为强制显示，并内置了一份最小联机配置（EasyTier 2.6.4 公开 release），联机页和联机设置重新出现。
+
+### 3. 百宝箱
+
+官方开源仓库里百宝箱只留了一句“为便于维护，开源内容中不包含百宝箱功能”。本 fork 重新实现了四件套：
+
+| 功能 | 说明 |
+| --- | --- |
+| 内存优化 | 启动前清空各进程工作集，大型整合包少卡一下 |
+| 垃圾清理 | 缓存、临时文件、残留 `.tmp` 一键清 |
+| 今日人品 | 每天一个固定随机数，抄作业前先测 |
+| 自定义下载 | 填链接直接多线程拉取，不跳浏览器 |
+
+### 4. 下载提速
+
+- 默认线程数 63 → **127（128 并发）**
+- 读缓冲 64 KB
+- GitHub 域名不再被强制单线程，Release CDN 的 Range 支持被完整利用
+- 保留 BMCLAPI 镜像与官方源切换
+
+实测同一条宽带、同一个资源：官方单线程 0.13 MB/s，本 fork 约 0.99 MB/s。
+
+### 5. 蔚蓝档案风界面
+
+- 学院蓝主色 + 天青点缀，主色调仍是蓝
+- 6 张原创壁纸：学园走廊、教室夕阳、学园天台、图书馆、樱花庭院、夜色校舍
+- 设置页壁纸选择器，点缩略图立即切换，带 150 ms 缩放与描边动画
+- 2 位原创看板娘：主页横幅、更多页、设置侧栏、关于页、壁纸
+- 卡片圆角、阴影、标题栏渐变统一调整
+
+### 6. 启动提速
+
+- 窗口出现动画 600 → 300 ms
+- 启动图淡出 400 → 120 ms
+- 支持库校验可跳过 SHA1，只比文件大小（设置 → 启动 → 启动时快速校验）
+- 资源存在性检查改为并行
+
+## 下载
+
+到 [Releases](https://github.com/gamedog7/PCL/releases) 下载最新的 `PCL-2.99.1.1-fork.11.exe`，双击即用，免安装。
+
+历史版本（fork.6 ~ fork.10）都保留着，没有覆盖。
+
+## 自己编译
+
+### GitHub Actions（推荐）
+
+Fork 本仓库后，Actions 里的 `Build` 工作流会在 push 到 `Plain Craft Launcher 2/**` 时自动跑，产物在对应 run 的 Artifacts 里。
+
+注意：仓库里还有一个模板工作流 `dotnet-desktop.yml`，它缺少本项目需要的依赖，必定失败，看构建结果时请认准 `Build`。
+
+### 本地
+
+1. Visual Studio 2022，安装“.NET 桌面开发”
+2. 打开 `Plain Craft Launcher 2.sln`
+3. 配置选 `Release`，平台 `Any CPU`，生成
+4. 产物在 `Plain Craft Launcher 2/bin/Release/`
+
+## 已知限制
+
+- 正版登录需要自备微软 OAuth Client ID（环境变量 `PCL_MS_CLIENT_ID`）
+- CurseForge 搜索需要自备 API Key（`PCL_CURSEFORGE_API_KEY`）
+- “PCL 特供版本”列表由官方联网下发，开源版没有这份清单，因此列表为空
+- 更新通知与匿名统计在开源版中关闭
+
+## 致谢与许可
+
+- 原项目：[Meloong-Git/PCL](https://github.com/Meloong-Git/PCL)，作者龙腾猫跃；本项目只是第三方修改，请通过[爱发电](https://afdian.com/a/LTCat)支持原作者
+- 联机模块：[EasyTier](https://github.com/EasyTier/EasyTier)，LGPL-3.0
+- 壁纸与看板娘为本 fork 原创素材
+- 仅用于学习与交流，Minecraft 请购买正版

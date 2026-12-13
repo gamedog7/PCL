@@ -1666,6 +1666,17 @@
                                     local:CustomEventService.EventType="打开网页" local:CustomEventService.EventData="https://github.com/HMCL-dev/HMCL/blob/main/LICENSE" />
                 </Grid>
             </local:MyCard>
+            <local:MyCard Margin="0,15,0,0" Title="这个 fork 恢复了什么">
+                <StackPanel Margin="21,42,21,18">
+                    <TextBlock Text="官方陆续下线的功能，这里全部接回来了：" FontSize="13.5" Opacity="0.75" />
+                    <TextBlock TextWrapping="Wrap" FontSize="13" Margin="0,12,0,0" Text="• Minecraft 下载：版本、加载器、整合包，安装页恢复可用" />
+                    <TextBlock TextWrapping="Wrap" FontSize="13" Margin="0,6,0,0" Text="• 联机下载：入口回到导航栏，好友房间 / 镜像源 / 官方源 / 整合包直连" />
+                    <TextBlock TextWrapping="Wrap" FontSize="13" Margin="0,6,0,0" Text="• 百宝箱：内存优化、垃圾清理、今日人品、自定义下载" />
+                    <TextBlock TextWrapping="Wrap" FontSize="13" Margin="0,6,0,0" Text="• 下载提速：默认 128 线程 + 64 KB 缓冲 + BMCLAPI 镜像" />
+                    <TextBlock TextWrapping="Wrap" FontSize="13" Margin="0,6,0,0" Text="• 启动提速：动画砍半，支持库校验可跳过 SHA1" />
+                    <TextBlock TextWrapping="Wrap" FontSize="12" Opacity="0.55" Margin="0,14,0,0" Text="版本 2.99.1.1-fork.11 · 基于 Meloong-Git/PCL 2.99.1.1 修改 · 请支持原版与正版游戏" />
+                </StackPanel>
+            </local:MyCard>
             <local:MyCard Margin="0,15,0,25" Title="看板娘">
                 <Grid Margin="21,42,21,18" Height="236">
                     <Image Source="/Plain Craft Launcher 2;component/Images/MascotSit.png" Height="228" HorizontalAlignment="Left" VerticalAlignment="Bottom" Stretch="Uniform" IsHitTestVisible="False" />
