@@ -1370,10 +1370,8 @@ NextInstance:
         If Settings.Get(Of Boolean)("LaunchDeepBoost") Then
             '清掉与之冲突的同名参数，避免出现两份互相打架的值
             Args = Args.Where(Function(a) Not a.RegexCheck(
-                "( )*-XX:[+-]?(AlwaysPreTouch|DisableExplicitGC|UseStringDeduplication|G1\w+Percent|G1\w+Size|MaxGCPauseMillis|SurvivorRatio|MaxTenuringThreshold)")).ToList
+                "( )*-XX:[+-]?(DisableExplicitGC|UseStringDeduplication|G1\w+Percent|G1\w+Size|MaxGCPauseMillis|SurvivorRatio|MaxTenuringThreshold)")).ToList
             Dim BoostUseG1 As Boolean = Args.Any(Function(a) a.RegexCheck("( )*-XX:+UseG1GC"))
-            '堆在启动时一次性触碰完，避免前几分钟的缺页抖动
-            Args.Add("-XX:+AlwaysPreTouch")
             '堵住 Mod 主动触发的全局 Full GC
             Args.Add("-XX:+DisableExplicitGC")
             Args.Add("-Dsun.rmi.dgc.server.gcInterval=3600000")
@@ -1390,7 +1388,7 @@ NextInstance:
                 Args.Add("-XX:MaxTenuringThreshold=1")
                 If McLaunchJavaSelected.Version.Major >= 8 Then Args.Add("-XX:+UseStringDeduplication")
             End If
-            Dim BoostModeName As String = If(BoostUseG1, "G1 激进调优", "ZGC 堆预触碰")
+            Dim BoostModeName As String = If(BoostUseG1, "G1 激进调优", "ZGC 保守模式")
             McLaunchLog("帧率深度加速：已注入 JVM 参数（" & BoostModeName & "）")
         End If
 
@@ -1794,8 +1792,9 @@ NextInstance:
             End Try
         End If
 
-        '帧率深度加速：关掉 Java 的全屏优化
+        '帧率深度加速：不让画面进 DVR 的环形缓冲，再关掉 Java 的全屏优化
         If Settings.Get(Of Boolean)("LaunchDeepBoost") Then
+            SetGameDvrBufferDisabled()
             Try
                 SetFullscreenOptimizationDisabled(McLaunchJavaSelected.JavaExePath)
                 McLaunchLog("帧率深度加速：已为该 Java 关闭全屏优化")

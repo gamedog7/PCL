@@ -813,6 +813,28 @@ NextFile:
     End Sub
 
     ''' <summary>
+    ''' 关闭 Game DVR / 游戏栏的后台录制。
+    ''' 它们会持续把最近几十秒的画面写进内存里的环形缓冲区，白白吃掉内存与显存带宽。
+    ''' 只写当前用户（HKCU），不动系统级策略，随时可以在 Windows 设置里重新打开。
+    ''' </summary>
+    Public Sub SetGameDvrBufferDisabled()
+        Try
+            Using Key As Microsoft.Win32.RegistryKey = Microsoft.Win32.Registry.CurrentUser.CreateSubKey("System\GameConfigStore")
+                If Key Is Nothing Then Return
+                Dim Current As Object = Key.GetValue("GameDVR_Enabled")
+                If Current IsNot Nothing AndAlso CInt(Current) = 0 Then Return
+                Key.SetValue("GameDVR_Enabled", 0, Microsoft.Win32.RegistryValueKind.Dword)
+            End Using
+            Using CaptureKey As Microsoft.Win32.RegistryKey = Microsoft.Win32.Registry.CurrentUser.CreateSubKey("Software\Microsoft\Windows\CurrentVersion\GameDVR")
+                If CaptureKey IsNot Nothing Then CaptureKey.SetValue("AppCaptureEnabled", 0, Microsoft.Win32.RegistryValueKind.Dword)
+            End Using
+            Logger.Info("已关闭 Game DVR 后台录制缓冲")
+        Catch ex As Exception
+            Logger.Warn(ex, "关闭 Game DVR 失败，游戏仍可正常启动")
+        End Try
+    End Sub
+
+    ''' <summary>
     ''' 为特定程序关闭 Windows 全屏优化。
     ''' 边框全屏时系统会多走一层 DWM 合成，帧生成时间会明显抖动；关掉后最坏帧耗时下降。
     ''' 如果失败，则抛出异常。
