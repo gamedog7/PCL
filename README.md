@@ -97,15 +97,22 @@ android/                  安卓版源码（Kotlin + Compose + Zalith 启动内�
 
 ## 下载
 
-到 [Releases](https://github.com/gamedog7/PCL/releases) 下载最新的：
+最新正式版：**[2.99.1.1-fork.15](https://github.com/gamedog7/PCL/releases/tag/2.99.1.1-fork.15)** · [整页 Releases](https://github.com/gamedog7/PCL/releases)
 
 | 平台 | 文件 |
 | --- | --- |
-| Windows | `PCL-2.99.1.1-fork.12.exe`，双击即用，免安装 |
-| 安卓（通用） | `PCL-2.99.1.1-fork.12-android.apk` |
-| 安卓（arm64） | `PCL-2.99.1.1-fork.12-android-arm64-v8a.apk`，体积小一半 |
+| Windows | `PCL-2.99.1.1-fork.15.exe`，双击即用，免安装 |
+| 安卓（通用，全 ABI） | `PCL-2.99.1.1-fork.15-android.apk` |
+| 安卓 arm64 | `PCL-2.99.1.1-fork.15-android-arm64-v8a.apk`，体积小一半 |
+| 安卓 armeabi-v7a | `PCL-2.99.1.1-fork.15-android-armeabi-v7a.apk` |
+| 安卓 x86 / x86_64 | `PCL-2.99.1.1-fork.15-android-x86.apk` / `-x86_64.apk` |
 
-历史版本（fork.6 ~ fork.11）都保留着，没有覆盖。
+Windows 和安卓都在本仓库同一个 Releases 页面里，安卓包的编译与上传由工作流自动完成。
+
+历史版本（fork.6 ~ fork.14）都保留着，没有覆盖：
+[fork.14-beta](https://github.com/gamedog7/PCL/releases/tag/2.99.1.1-fork.14-beta) ·
+[fork.13-beta](https://github.com/gamedog7/PCL/releases/tag/2.99.1.1-fork.13-beta) ·
+[fork.12](https://github.com/gamedog7/PCL/releases/tag/2.99.1.1-fork.12)
 
 ## 安卓版说明
 
