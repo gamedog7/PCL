@@ -2,8 +2,8 @@
 
 基于 [Meloong-Git/PCL](https://github.com/Meloong-Git/PCL) 2.99.1.1 的第三方修改版：把官方陆续下线的功能接回来，换成学院蓝 + 看板娘的界面，并把下载和启动都提速。
 
-- 最新版本：**2.99.1.1-fork.11**
-- 下载：[2.99.1.1-fork.11（Windows + 安卓）](https://github.com/gamedog7/PCL/releases/tag/2.99.1.1-fork.11-android)
+- 最新版本：**2.99.1.1-fork.12**
+- 下载：[2.99.1.1-fork.12（Windows + 安卓）](https://github.com/gamedog7/PCL/releases/tag/2.99.1.1-fork.12)
 - 平台：Windows 7 SP1 及以上，需要 .NET Framework 4.8；另有 **安卓版**（见下文）
 - 性质：第三方 fork，非官方版本，请优先支持原版 PCL
 - B 站：[空间地址](https://space.bilibili.com/3546881030359644)
@@ -55,7 +55,7 @@
 
 ## 下载
 
-到 [Releases](https://github.com/gamedog7/PCL/releases) 下载最新的 `PCL-2.99.1.1-fork.11.exe`，双击即用，免安装。
+到 [Releases](https://github.com/gamedog7/PCL/releases) 下载最新的 `PCL-2.99.1.1-fork.12.exe`，双击即用，免安装。
 
 历史版本（fork.6 ~ fork.10）都保留着，没有覆盖。
 
@@ -76,7 +76,7 @@
 安卓版是另一套独立工程，启动内核用 [Zalith Launcher 2](https://github.com/ZalithLauncher/ZalithLauncher2)（PojavLauncher 启动核心），默认学院蓝配色、PCL 风格图标，功能和 Zalith 原版对齐。
 
 - 源码：<https://github.com/gamedog7/PCL-Android>
-- 下载：同一个 Releases 页面里的 `PCL-2.99.1.1-fork.11-android.apk`（通用包）或 `PCL-2.99.1.1-fork.11-android-arm64-v8a.apk`（体积小一半）
+- 下载：同一个 Releases 页面里的 `PCL-2.99.1.1-fork.12.apk`（通用包）或 `PCL-2.99.1.1-fork.12-arm64-v8a.apk`（体积小一半）
 - 要求：Android 8.0（API 26）及以上；优先装 `arm64-v8a`，`all` 是通用包
 - 签名：本项目自签名，和 Zalith 官方版不能互相覆盖安装
 - 更新策略：以后每次发版，同一个 release 里同时挂 Windows 的 `.exe` 和安卓的 `.apk`
