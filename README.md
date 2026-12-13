@@ -2,9 +2,9 @@
 
 基于 [Meloong-Git/PCL](https://github.com/Meloong-Git/PCL) 2.99.1.1 的第三方修改版：把官方陆续下线的功能接回来，换成学院蓝 + 看板娘的界面，并把下载和启动都提速。安卓版用 [Zalith Launcher 2](https://github.com/ZalithLauncher/ZalithLauncher2) 作启动内核，源码同样在本仓库里。
 
-- 最新版本：**[2.99.1.1-fork.15](https://github.com/gamedog7/PCL/releases/tag/2.99.1.1-fork.15)**（正式版，Windows exe + 安卓五个 ABI）
-- 上一版：**[2.99.1.1-fork.14-beta](https://github.com/gamedog7/PCL/releases/tag/2.99.1.1-fork.14-beta)**
-- 历史版本：**[2.99.1.1-fork.13-beta](https://github.com/gamedog7/PCL/releases/tag/2.99.1.1-fork.13-beta)**、**[2.99.1.1-fork.12](https://github.com/gamedog7/PCL/releases/tag/2.99.1.1-fork.12)**
+- 最新版本：**[2.99.1.1-fork.16](https://github.com/gamedog7/PCL/releases/tag/2.99.1.1-fork.16)**（正式版，Windows exe + 安卓五个 ABI）
+- 上一版：**[2.99.1.1-fork.15](https://github.com/gamedog7/PCL/releases/tag/2.99.1.1-fork.15)**（有设置页崩溃，别用）
+- 历史版本：**[2.99.1.1-fork.14-beta](https://github.com/gamedog7/PCL/releases/tag/2.99.1.1-fork.14-beta)**、**[2.99.1.1-fork.13-beta](https://github.com/gamedog7/PCL/releases/tag/2.99.1.1-fork.13-beta)**、**[2.99.1.1-fork.12](https://github.com/gamedog7/PCL/releases/tag/2.99.1.1-fork.12)**
 - 平台：Windows 7 SP1 及以上，需要 .NET Framework 4.8；安卓 8.0（API 26）及以上
 - 性质：第三方 fork，非官方版本，请优先支持原版 PCL
 - B 站：[空间地址](https://space.bilibili.com/3546881030359644)
@@ -97,19 +97,20 @@ android/                  安卓版源码（Kotlin + Compose + Zalith 启动内�
 
 ## 下载
 
-最新正式版：**[2.99.1.1-fork.15](https://github.com/gamedog7/PCL/releases/tag/2.99.1.1-fork.15)** · [整页 Releases](https://github.com/gamedog7/PCL/releases)
+最新正式版：**[2.99.1.1-fork.16](https://github.com/gamedog7/PCL/releases/tag/2.99.1.1-fork.16)** · [整页 Releases](https://github.com/gamedog7/PCL/releases)
 
 | 平台 | 文件 |
 | --- | --- |
-| Windows | `PCL-2.99.1.1-fork.15.exe`，双击即用，免安装 |
-| 安卓（通用，全 ABI） | `PCL-2.99.1.1-fork.15-android.apk` |
-| 安卓 arm64 | `PCL-2.99.1.1-fork.15-android-arm64-v8a.apk`，体积小一半 |
-| 安卓 armeabi-v7a | `PCL-2.99.1.1-fork.15-android-armeabi-v7a.apk` |
-| 安卓 x86 / x86_64 | `PCL-2.99.1.1-fork.15-android-x86.apk` / `-x86_64.apk` |
+| Windows | `PCL-2.99.1.1-fork.16.exe`，双击即用，免安装 |
+| 安卓（通用，全 ABI） | `PCL-2.99.1.1-fork.16-android.apk` |
+| 安卓 arm64 | `PCL-2.99.1.1-fork.16-android-arm64-v8a.apk`，体积小一半 |
+| 安卓 armeabi-v7a | `PCL-2.99.1.1-fork.16-android-armeabi-v7a.apk` |
+| 安卓 x86 / x86_64 | `PCL-2.99.1.1-fork.16-android-x86.apk` / `-x86_64.apk` |
 
 Windows 和安卓都在本仓库同一个 Releases 页面里，安卓包的编译与上传由工作流自动完成。
 
 历史版本（fork.6 ~ fork.14）都保留着，没有覆盖：
+[fork.15](https://github.com/gamedog7/PCL/releases/tag/2.99.1.1-fork.15) ·
 [fork.14-beta](https://github.com/gamedog7/PCL/releases/tag/2.99.1.1-fork.14-beta) ·
 [fork.13-beta](https://github.com/gamedog7/PCL/releases/tag/2.99.1.1-fork.13-beta) ·
 [fork.12](https://github.com/gamedog7/PCL/releases/tag/2.99.1.1-fork.12)

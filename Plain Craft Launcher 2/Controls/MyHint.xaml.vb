@@ -99,11 +99,21 @@ Public Class MyHint
     End Property
     Public Property RelativeSetup As String = ""
     Private Sub MyHint_Loaded(sender As Object, e As RoutedEventArgs) Handles Me.Loaded
-        '没填存储键就别去读设置，避免带着空键崩掉整个页面
-        If CanClose AndAlso Not String.IsNullOrEmpty(RelativeSetup) AndAlso Settings.Get(Of Boolean)(RelativeSetup) Then Visibility = Visibility.Collapsed
+        '读设置可能因为键不存在或键拼错而抛异常，这里兜住，别让一条提示条崩掉整个页面
+        If Not CanClose Then Return
+        If String.IsNullOrEmpty(RelativeSetup) Then Return
+        Try
+            If Settings.Get(Of Boolean)(RelativeSetup) Then Visibility = Visibility.Collapsed
+        Catch ex As Exception
+            Logger.Warn(ex, $"提示条的设置键无效，已忽略：{RelativeSetup}")
+        End Try
     End Sub
     Private Sub BtnClose_Click(sender As Object, e As EventArgs) Handles BtnClose.Click
-        If Not String.IsNullOrEmpty(RelativeSetup) Then Settings.SetSafe(RelativeSetup, True)
+        Try
+            If Not String.IsNullOrEmpty(RelativeSetup) Then Settings.SetSafe(RelativeSetup, True)
+        Catch ex As Exception
+            Logger.Warn(ex, $"提示条的设置键无效，已忽略：{RelativeSetup}")
+        End Try
         AniDispose(Me, False)
     End Sub
 

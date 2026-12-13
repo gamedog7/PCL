@@ -18,6 +18,7 @@ Public Class Settings
         New Setting("HintUpdateMod", False, Source:=Sources.Registry),
         New Setting("HintCustomCommand", False, Source:=Sources.Registry),
         New Setting("HintCustomWarn", False, Source:=Sources.Registry),
+        New Setting("HintFpsDeepBoost", False, Source:=Sources.Registry),
         New Setting("HintMoreAdvancedSetup", False, Source:=Sources.Registry),
         New Setting("HintIndieSetup", False, Source:=Sources.Registry),
         New Setting("HintExportConfig", False, Source:=Sources.Registry),
