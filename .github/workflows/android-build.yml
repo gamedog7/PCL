@@ -62,7 +62,6 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v5
         with:
-          build-root-directory: android
           add-job-summary: "on-failure"
 
       - name: Setup Rust toolchain
