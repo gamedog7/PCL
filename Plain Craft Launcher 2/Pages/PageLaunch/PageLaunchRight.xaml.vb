@@ -296,6 +296,11 @@ Public Class PageLaunchRight
     Private LoadedContentHash As ULong? = Nothing
     Private LoadContentLock As New Object
 
+    'fork.17：看板娘彩蛋
+    Private Sub Mascot_Click(sender As Object, e As MouseButtonEventArgs)
+        Hint(PageOtherTest.GetRandomMascotLine(), HintType.Blue, False)
+    End Sub
+
 #End Region
 
 End Class

@@ -1047,6 +1047,32 @@ NextFile:
     Public DragControl = Nothing
     Private Timer4Count As Integer = 0
     Private Timer150Count As Integer = 0
+
+    'fork.17：壁纸自动轮播
+    Private WallpaperAutoTickCount As Integer = 0
+    Private Sub WallpaperAutoTick()
+        Try
+            Dim Minutes As Integer = Settings.Get(Of Integer)("UiWallpaperAutoMinutes")
+            If Minutes <= 0 Then
+                WallpaperAutoTickCount = 0
+                Return
+            End If
+            WallpaperAutoTickCount += 1
+            Dim NeedTick As Integer = Math.Max(1, CInt(Math.Round(Minutes * 60.0 / 7.5)))
+            If WallpaperAutoTickCount < NeedTick Then Return
+            WallpaperAutoTickCount = 0
+            Dim Index As Integer = (Settings.Get(Of Integer)("UiBackgroundAnimeIndex") + 1) Mod 6
+            Settings.Set("UiBackgroundAnimeIndex", Index)
+            Settings.Set("UiBackgroundAnime", True)
+            FormMain.ApplyBuiltinWallpaper(Index)
+            If FrmMain IsNot Nothing Then FrmMain.UpdateBackgroundAndTitleBar()
+            If FrmSetupUI IsNot Nothing Then FrmSetupUI.RefreshWallSelectionPublic(Index)
+            Hint("壁纸已自动切换：" & PageSetupUI.GetWallName(Index), HintType.Blue, False)
+        Catch ex As Exception
+            Logger.Warn(ex, "壁纸自动轮播失败")
+        End Try
+    End Sub
+
     Private Sub TimerMain()
         Try
 #Region "每 50ms 执行一次的代码"
@@ -1076,6 +1102,7 @@ NextFile:
             Try
 #Region "每 7.5s 执行一次的代码"
                 If FrmMain.BtnExtraApril_ShowCheck AndAlso AprilDifficultiedDistance <> 0 Then FrmMain.BtnExtraApril.Ribble()
+                WallpaperAutoTick()
                 '以未知原因窗口被丢到一边去的修复（Top、Left = -25600），还有 #745
                 RunInUi(
                 Sub()

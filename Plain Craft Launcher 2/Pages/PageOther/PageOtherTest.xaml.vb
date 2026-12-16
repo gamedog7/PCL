@@ -299,6 +299,187 @@ Public Class PageOtherTest
 
 #End Region
 
+#Region "存档备份（fork.17）"
+
+    ''' <summary>
+    ''' 把当前选中版本的 saves 目录压成 zip 放到 PCL\SaveBackups\，并只保留最近 Keep 份。
+    ''' 出错只记日志不抛异常；返回生成的 zip 路径，失败返回 Nothing。
+    ''' </summary>
+    Public Shared Function BackupSaves(ShowHint As Boolean, Optional Keep As Integer = 5) As String
+        Try
+            Dim Instance As McInstance = McInstanceSelected
+            If Instance Is Nothing Then
+                If ShowHint Then Hint("请先在主页选择一个版本，再备份存档")
+                Return Nothing
+            End If
+            Dim SavesDir As String = Instance.PathIndie & "saves\"
+            If Not DirectoryUtils.Exists(SavesDir) Then
+                If ShowHint Then Hint("这个版本还没有存档目录，没什么可备份的")
+                Return Nothing
+            End If
+            Dim BackupDir As String = Paths.Base & "PCL\SaveBackups\"
+            DirectoryUtils.Create(BackupDir)
+            Dim SafeName As String = Instance.Name
+            For Each C As Char In IO.Path.GetInvalidFileNameChars()
+                SafeName = SafeName.Replace(C, "_"c)
+            Next
+            Dim ZipPath As String = BackupDir & SafeName & "-" & Date.Now.ToString("yyyyMMdd-HHmmss") & ".zip"
+            FileUtils.CreateZipFromDirectory(ZipPath, SavesDir)
+            Logger.Info("百宝箱 存档备份完成：" & ZipPath)
+            '只保留最近 Keep 份
+            Try
+                Dim OldFiles As String() = IO.Directory.GetFiles(BackupDir, SafeName & "-*.zip")
+                If OldFiles.Length > Keep Then
+                    Dim DeleteList As List(Of String) = OldFiles.OrderByDescending(Function(F) IO.File.GetLastWriteTime(F)).Skip(Keep).ToList()
+                    For Each F As String In DeleteList
+                        Try
+                            IO.File.Delete(F)
+                        Catch
+                        End Try
+                    Next
+                End If
+            Catch ex As Exception
+                Logger.Warn(ex, "清理旧存档备份失败")
+            End Try
+            If ShowHint Then MyMsgBox("存档已备份到：" & vbCrLf & ZipPath, "备份存档", "好")
+            Return ZipPath
+        Catch ex As Exception
+            Logger.Warn(ex, "备份存档失败")
+            If ShowHint Then Hint("备份存档失败：" & ex.Message, HintType.Red)
+            Return Nothing
+        End Try
+    End Function
+
+#End Region
+
+#Region "诊断日志打包（fork.17）"
+
+    ''' <summary>
+    ''' 把 PCL 日志、当前版本的游戏日志与系统信息打成一个 zip。返回 zip 路径，失败返回 Nothing。
+    ''' </summary>
+    Public Shared Function PackDiagnostics() As String
+        Dim PackDir As String = PathTemp & "Diagnostic\"
+        Try
+            DirectoryUtils.Delete(PackDir)
+            DirectoryUtils.Create(PackDir)
+            'PCL 日志
+            Dim PclDir As String = Paths.Base & "PCL\"
+            If DirectoryUtils.Exists(PclDir) Then
+                For Each F As String In IO.Directory.GetFiles(PclDir, "Log*.txt")
+                    Try
+                        IO.File.Copy(F, PackDir & "PCL-" & IO.Path.GetFileName(F), True)
+                    Catch
+                    End Try
+                Next
+                If IO.File.Exists(PclDir & "LatestLaunch.bat") Then
+                    Try
+                        IO.File.Copy(PclDir & "LatestLaunch.bat", PackDir & "LatestLaunch.bat", True)
+                    Catch
+                    End Try
+                End If
+            End If
+            '当前版本的游戏日志
+            Dim Instance As McInstance = McInstanceSelected
+            If Instance IsNot Nothing Then
+                Try
+                    Dim Indie As String = Instance.PathIndie
+                    For Each LogName As String In {"logs\latest.log", "logs\debug.log"}
+                        If IO.File.Exists(Indie & LogName) Then
+                            Try
+                                IO.File.Copy(Indie & LogName, PackDir & "MC-" & IO.Path.GetFileName(LogName), True)
+                            Catch
+                            End Try
+                        End If
+                    Next
+                    Dim CrashDir As String = Indie & "crash-reports\"
+                    If DirectoryUtils.Exists(CrashDir) Then
+                        Dim LatestCrash As String = IO.Directory.GetFiles(CrashDir, "*.txt").OrderByDescending(Function(F) IO.File.GetLastWriteTime(F)).FirstOrDefault()
+                        If LatestCrash IsNot Nothing Then IO.File.Copy(LatestCrash, PackDir & "MC-" & IO.Path.GetFileName(LatestCrash), True)
+                    End If
+                Catch ex As Exception
+                    Logger.Warn(ex, "收集游戏日志失败")
+                End Try
+            End If
+            '系统信息
+            Dim Info As New System.Text.StringBuilder
+            Info.AppendLine("PCL 版本：" & VersionDisplay & " (2.99.1.1-fork.17)")
+            Info.AppendLine("系统：" & Environment.OSVersion.VersionString & "（64 位进程：" & Environment.Is64BitProcess & "）")
+            Info.AppendLine("CPU 线程数：" & Environment.ProcessorCount)
+            Info.AppendLine("物理内存：" & FormatSize(GetTotalMemory()) & "，可用：" & FormatSize(GetAvailableMemory()))
+            Info.AppendLine("当前版本：" & If(Instance Is Nothing, "（未选择）", Instance.Name))
+            Info.AppendLine("打包时间：" & Date.Now.ToString("yyyy-MM-dd HH:mm:ss"))
+            FileUtils.Write(PackDir & "系统信息.txt", Info.ToString())
+            '打包
+            Dim ZipPath As String = Paths.Base & "PCL\Diagnostic-" & Date.Now.ToString("yyyyMMdd-HHmmss") & ".zip"
+            FileUtils.CreateZipFromDirectory(ZipPath, PackDir)
+            DirectoryUtils.Delete(PackDir)
+            Logger.Info("百宝箱 诊断日志已打包：" & ZipPath)
+            Return ZipPath
+        Catch ex As Exception
+            Logger.Warn(ex, "打包诊断日志失败")
+            Try
+                DirectoryUtils.Delete(PackDir)
+            Catch
+            End Try
+            Return Nothing
+        End Try
+    End Function
+
+#End Region
+
+#Region "Windows 游戏模式（fork.17）"
+
+    Private Const GameBarRegPath As String = "Software\Microsoft\GameBar"
+
+    Public Shared Function IsGameModeEnabled() As Boolean
+        Try
+            Using Key As Microsoft.Win32.RegistryKey = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(GameBarRegPath)
+                If Key Is Nothing Then Return True
+                Dim V As Object = Key.GetValue("AutoGameModeEnabled")
+                If V Is Nothing Then Return True
+                Return CInt(V) <> 0
+            End Using
+        Catch ex As Exception
+            Logger.Warn(ex, "读取 Windows 游戏模式状态失败")
+            Return False
+        End Try
+    End Function
+
+    Public Shared Function SetGameModeEnabled(Enabled As Boolean) As Boolean
+        Try
+            Dim Value As Integer = If(Enabled, 1, 0)
+            Using Key As Microsoft.Win32.RegistryKey = Microsoft.Win32.Registry.CurrentUser.CreateSubKey(GameBarRegPath)
+                If Key Is Nothing Then Return False
+                Key.SetValue("AutoGameModeEnabled", Value, Microsoft.Win32.RegistryValueKind.Dword)
+                Key.SetValue("AllowAutoGameMode", Value, Microsoft.Win32.RegistryValueKind.Dword)
+            End Using
+            Logger.Info("Windows 游戏模式已" & If(Enabled, "开启", "关闭"))
+            Return True
+        Catch ex As Exception
+            Logger.Warn(ex, "设置 Windows 游戏模式失败")
+            Return False
+        End Try
+    End Function
+
+#End Region
+
+#Region "最近启动（fork.17）"
+
+    Public Shared Sub AddLaunchHistory(VersionName As String)
+        Try
+            Dim Lines As New List(Of String)
+            Dim Raw As String = If(Settings.Get(Of String)("LaunchHistory"), "")
+            If Raw <> "" Then Lines.AddRange(Raw.Split("|"c))
+            Lines.Insert(0, Date.Now.ToString("MM-dd HH:mm") & "  " & If(VersionName, "未知版本").Replace("|", "/"))
+            If Lines.Count > 10 Then Lines = Lines.Take(10).ToList()
+            Settings.Set("LaunchHistory", String.Join("|", Lines))
+        Catch ex As Exception
+            Logger.Warn(ex, "记录启动历史失败")
+        End Try
+    End Sub
+
+#End Region
+
 #Region "随机文本"
 
     Private Shared ReadOnly Caves As String() = {
@@ -339,6 +520,23 @@ Public Class PageOtherTest
 
     Public Shared Function GetRandomPresetHint() As String
         Return PickRandom(PresetHints)
+    End Function
+
+    Private Shared ReadOnly MascotLines As String() = {
+        "老师，今天也要好好启动游戏哦～",
+        "百宝箱里的东西都可以放心点，不会弄坏存档的。",
+        "存档保护打开了吗？没开的话，现在去启动设置里勾一下。",
+        "卡顿的话，先试试帧率深度加速，再考虑换电脑也不迟。",
+        "老师又在翻百宝箱了，是不是该去写作业了？",
+        "下载慢的话，用「测一下三个节点的延迟」挑个最快的。",
+        "阿罗娜会一直在这里陪老师启动游戏的。",
+        "崩了就打包诊断日志，别只截图，日志里什么都有。",
+        "内存别给太满哦，留一点给系统，老师。",
+        "偷偷告诉老师：最近启动记录里能看到你昨天几点睡的呢。"
+    }
+
+    Public Shared Function GetRandomMascotLine() As String
+        Return PickRandom(MascotLines)
     End Function
 
 #End Region
@@ -425,6 +623,140 @@ Public Class PageOtherTest
 
     Private Sub BtnOpenConfig_Click(sender As Object, e As MouseButtonEventArgs) Handles BtnOpenConfig.Click
         OpenExplorer(Paths.AppDataThenName)
+    End Sub
+
+    'fork.17：页面载入时刷新状态
+    Private Sub PageOtherTest_Loaded(sender As Object, e As RoutedEventArgs) Handles Me.Loaded
+        RefreshHistory()
+        RefreshGameModeState()
+    End Sub
+
+    '=== 存档备份 ===
+    Private Sub BtnBackupSaves_Click(sender As Object, e As MouseButtonEventArgs) Handles BtnBackupSaves.Click
+        If Not BtnBackupSaves.IsEnabled Then Return
+        BtnBackupSaves.IsEnabled = False
+        LabBackup.Text = "正在备份……"
+        RunInNewThread(
+            Sub()
+                Dim Zip As String = BackupSaves(False)
+                RunInUi(
+                    Sub()
+                        If Zip Is Nothing Then
+                            LabBackup.Text = "没有可备份的存档（先选一个版本）"
+                        Else
+                            LabBackup.Text = "已备份：" & IO.Path.GetFileName(Zip)
+                        End If
+                        BtnBackupSaves.IsEnabled = True
+                    End Sub)
+            End Sub, "百宝箱 备份存档")
+    End Sub
+
+    Private Sub BtnOpenBackup_Click(sender As Object, e As MouseButtonEventArgs) Handles BtnOpenBackup.Click
+        Dim Dir As String = Paths.Base & "PCL\SaveBackups\"
+        Try
+            DirectoryUtils.Create(Dir)
+        Catch
+        End Try
+        OpenExplorer(Dir)
+    End Sub
+
+    '=== 诊断日志打包 ===
+    Private Sub BtnPackDiag_Click(sender As Object, e As MouseButtonEventArgs) Handles BtnPackDiag.Click
+        If Not BtnPackDiag.IsEnabled Then Return
+        BtnPackDiag.IsEnabled = False
+        LabDiag.Text = "正在打包……"
+        RunInNewThread(
+            Sub()
+                Dim Zip As String = PackDiagnostics()
+                RunInUi(
+                    Sub()
+                        If Zip Is Nothing Then
+                            LabDiag.Text = "打包失败，已写入日志"
+                        Else
+                            LabDiag.Text = "已打包：" & IO.Path.GetFileName(Zip)
+                            Try
+                                OpenExplorer(Zip)
+                            Catch
+                            End Try
+                        End If
+                        BtnPackDiag.IsEnabled = True
+                    End Sub)
+            End Sub, "百宝箱 打包诊断日志")
+    End Sub
+
+    '=== Windows 游戏模式 ===
+    Private Sub RefreshGameModeState()
+        LabGameMode.Text = If(IsGameModeEnabled(), "当前状态：已开启", "当前状态：未开启")
+    End Sub
+
+    Private Sub BtnGameModeOn_Click(sender As Object, e As MouseButtonEventArgs) Handles BtnGameModeOn.Click
+        If SetGameModeEnabled(True) Then
+            RefreshGameModeState()
+            Hint("已开启 Windows 游戏模式", HintType.Green)
+        Else
+            Hint("开启失败，请查看日志", HintType.Red)
+        End If
+    End Sub
+
+    Private Sub BtnGameModeOff_Click(sender As Object, e As MouseButtonEventArgs) Handles BtnGameModeOff.Click
+        If SetGameModeEnabled(False) Then
+            RefreshGameModeState()
+            Hint("已关闭 Windows 游戏模式")
+        Else
+            Hint("关闭失败，请查看日志", HintType.Red)
+        End If
+    End Sub
+
+    '=== 最近启动 ===
+    Private Sub RefreshHistory()
+        Try
+            Dim Raw As String = If(Settings.Get(Of String)("LaunchHistory"), "")
+            If String.IsNullOrEmpty(Raw) Then
+                LabHistory.Text = "暂无记录，启动一次游戏就会出现在这里"
+            Else
+                LabHistory.Text = String.Join(vbCrLf, Raw.Split("|"c))
+            End If
+        Catch ex As Exception
+            Logger.Warn(ex, "读取启动历史失败")
+        End Try
+    End Sub
+
+    Private Sub BtnClearHistory_Click(sender As Object, e As MouseButtonEventArgs) Handles BtnClearHistory.Click
+        Settings.Set("LaunchHistory", "")
+        RefreshHistory()
+        Hint("已清空最近启动记录")
+    End Sub
+
+    '=== 快捷目录 ===
+    Private Sub OpenInstanceDir(Relative As String, DirName As String)
+        Dim Instance As McInstance = McInstanceSelected
+        If Instance Is Nothing Then
+            Hint("请先在主页选择一个版本")
+            Return
+        End If
+        Dim Dir As String = Instance.PathIndie & Relative
+        If Not DirectoryUtils.Exists(Dir) Then
+            Hint("这个版本还没有「" & DirName & "」目录，先进游戏生成一个吧")
+            Return
+        End If
+        OpenExplorer(Dir)
+    End Sub
+
+    Private Sub BtnOpenGameDir_Click(sender As Object, e As MouseButtonEventArgs) Handles BtnOpenGameDir.Click
+        OpenInstanceDir("", "游戏")
+    End Sub
+
+    Private Sub BtnOpenSaves_Click(sender As Object, e As MouseButtonEventArgs) Handles BtnOpenSaves.Click
+        OpenInstanceDir("saves\", "存档")
+    End Sub
+
+    Private Sub BtnOpenScreenshots_Click(sender As Object, e As MouseButtonEventArgs) Handles BtnOpenScreenshots.Click
+        OpenInstanceDir("screenshots\", "截图")
+    End Sub
+
+    '=== 看板娘彩蛋 ===
+    Private Sub Mascot_Click(sender As Object, e As MouseButtonEventArgs)
+        Hint(GetRandomMascotLine(), HintType.Blue, False)
     End Sub
 
 #End Region

@@ -233,6 +233,17 @@
                             <Border x:Name="WallRing5" CornerRadius="6" BorderThickness="3" BorderBrush="{DynamicResource ColorBrushAccent}" Opacity="0" IsHitTestVisible="False" />
                         </Grid>
                     </UniformGrid>
+                    <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                        <TextBlock VerticalAlignment="Center" Text="自动轮播" FontSize="12" Opacity="0.7" Margin="0,0,10,0" />
+                        <local:MyComboBox x:Name="ComboWallpaperAuto" local:SettingService.Key="UiWallpaperAutoMinutes" Width="176" Height="30"
+                                          ToolTip="按 走廊 → 教室 → 天台 → 图书馆 → 樱花庭院 → 夜间校舍 的顺序循环切换">
+                            <local:MyComboBoxItem Content="关闭" local:SettingService.Value="0" />
+                            <local:MyComboBoxItem Content="每 1 分钟换一张" local:SettingService.Value="1" />
+                            <local:MyComboBoxItem Content="每 5 分钟换一张" local:SettingService.Value="5" />
+                            <local:MyComboBoxItem Content="每 15 分钟换一张" local:SettingService.Value="15" />
+                        </local:MyComboBox>
+                        <TextBlock VerticalAlignment="Center" Text="到点自动换下一张，带提示" FontSize="11" Opacity="0.52" Margin="12,0,0,0" />
+                    </StackPanel>
                     <TextBlock Text="点缩略图立即切换，带缩放与描边动效。PCL\Pictures 里的自定义背景图优先于内置壁纸。" FontSize="11" Opacity="0.52" Margin="0,10,0,0" TextWrapping="Wrap" />
                 </StackPanel>
             </local:MyCard>

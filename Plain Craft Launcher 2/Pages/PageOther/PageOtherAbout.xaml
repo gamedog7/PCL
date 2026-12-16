@@ -1672,10 +1672,22 @@
                     <TextBlock Text="官方陆续下线的功能，这里全部接回来了：" FontSize="13.5" Opacity="0.75" />
                     <TextBlock TextWrapping="Wrap" FontSize="13" Margin="0,12,0,0" Text="• Minecraft 下载：版本、加载器、整合包，安装页恢复可用" />
                     <TextBlock TextWrapping="Wrap" FontSize="13" Margin="0,6,0,0" Text="• 联机下载：入口回到导航栏，好友房间 / 镜像源 / 官方源 / 整合包直连" />
-                    <TextBlock TextWrapping="Wrap" FontSize="13" Margin="0,6,0,0" Text="• 百宝箱：内存优化、垃圾清理、今日人品、自定义下载" />
+                    <TextBlock TextWrapping="Wrap" FontSize="13" Margin="0,6,0,0" Text="• 百宝箱：内存优化、垃圾清理、今日人品、自定义下载、存档备份、诊断打包、快捷目录、最近启动、Windows 游戏模式" />
                     <TextBlock TextWrapping="Wrap" FontSize="13" Margin="0,6,0,0" Text="• 下载提速：默认 128 线程 + 64 KB 缓冲 + BMCLAPI 镜像" />
                     <TextBlock TextWrapping="Wrap" FontSize="13" Margin="0,6,0,0" Text="• 启动提速：动画砍半，支持库校验可跳过 SHA1" />
-                    <TextBlock TextWrapping="Wrap" FontSize="12" Opacity="0.55" Margin="0,14,0,0" Text="版本 2.99.1.1-fork.16 · 基于 Meloong-Git/PCL 2.99.1.1 修改 · 帧率深度加速（不预渲染、不缓存画面） · 请支持原版与正版游戏" />
+                    <TextBlock TextWrapping="Wrap" FontSize="13" Margin="0,6,0,0" Text="• 安卓版：Zalith 内核，APK 与 EXE 同步更新；模组加载器四合一（Forge / NeoForge / Fabric / Quilt）" />
+                    <TextBlock TextWrapping="Wrap" FontSize="13" Margin="0,6,0,0" Text="• fork.17 十全十美：壁纸自动轮播 · 存档保护 · 镜像节点测速 · 智能内存推荐 · 一键诊断 · Windows 游戏模式 · 最近启动 · 快捷目录 · 检查更新 · 看板娘彩蛋" />
+                    <TextBlock TextWrapping="Wrap" FontSize="12" Opacity="0.55" Margin="0,14,0,0" Text="版本 2.99.1.1-fork.17 · 基于 Meloong-Git/PCL 2.99.1.1 修改 · 帧率深度加速（不预渲染、不缓存画面） · 请支持原版与正版游戏" />
+                </StackPanel>
+            </local:MyCard>
+            <local:MyCard Margin="0,15,0,0" Title="检查 fork 更新">
+                <StackPanel Margin="21,42,21,18">
+                    <TextBlock TextWrapping="Wrap" FontSize="13" Opacity="0.68"
+                               Text="从 GitHub Releases 读取最新版本号，和当前这份 fork 比对。官方启动器的更新检查不会管这个 fork，所以单独放一个。" />
+                    <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
+                        <local:MyButton x:Name="BtnForkUpdate" Text="检查 fork 更新" MinWidth="140" Padding="13,0" ColorType="Highlight" />
+                        <TextBlock x:Name="LabForkUpdate" VerticalAlignment="Center" Margin="16,0,0,0" FontSize="13" Opacity="0.6" Text="当前版本：2.99.1.1-fork.17" />
+                    </StackPanel>
                 </StackPanel>
             </local:MyCard>
             <local:MyCard Margin="0,15,0,25" Title="看板娘">

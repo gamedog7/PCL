@@ -31,4 +31,44 @@ Public Class PageOtherAbout
         UpdateCheckByButton()
     End Sub
 
+    'fork.17：检查 fork 更新
+    Private Const ForkVersionTag As String = "2.99.1.1-fork.17"
+    Private Const ForkReleasesApi As String = "https://api.github.com/repos/gamedog7/PCL/releases/latest"
+
+    Private Sub BtnForkUpdate_Click(sender As Object, e As MouseButtonEventArgs) Handles BtnForkUpdate.Click
+        If Not BtnForkUpdate.IsEnabled Then Return
+        BtnForkUpdate.IsEnabled = False
+        LabForkUpdate.Text = "正在检查……"
+        RunInNewThread(
+            Sub()
+                Dim Result As String
+                Dim NewUrl As String = Nothing
+                Try
+                    Dim Raw As String = NetRequestByClient(ForkReleasesApi, Timeout:=10000, SimulateBrowserHeaders:=True, RequireJson:=True)
+                    Dim Json As JObject = JObject.Parse(Raw)
+                    Dim Tag As String = If(Json("tag_name")?.ToString, "").Trim()
+                    Dim Url As String = If(Json("html_url")?.ToString, "").Trim()
+                    If Tag = "" Then
+                        Result = "检查更新失败：返回内容里没有版本号"
+                    ElseIf Tag = ForkVersionTag Then
+                        Result = "已经是最新版本（" & Tag & "）"
+                    Else
+                        Result = "发现新版本：" & Tag & "（当前 " & ForkVersionTag & "）"
+                        If Url <> "" Then NewUrl = Url
+                    End If
+                Catch ex As Exception
+                    Logger.Warn(ex, "检查 fork 更新失败")
+                    Result = "检查更新失败，请检查网络"
+                End Try
+                RunInUi(
+                    Sub()
+                        LabForkUpdate.Text = Result
+                        BtnForkUpdate.IsEnabled = True
+                        If NewUrl IsNot Nothing Then
+                            If MyMsgBox("发现新的 fork 版本：" & vbCrLf & Result & vbCrLf & vbCrLf & "是否打开发布页面？", "检查更新", "打开页面", "稍后") = 1 Then OpenWebsite(NewUrl)
+                        End If
+                    End Sub)
+            End Sub, "检查 fork 更新")
+    End Sub
+
 End Class

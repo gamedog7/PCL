@@ -132,6 +132,11 @@
                                           ToolTip="内存优化能将当前物理内存占用降低约 1/3，不仅限于 MC！&#xa;如果使用机械硬盘，这还可能会导致一小段时间的严重卡顿。&#xa;使用 --memory 参数启动 PCL 可以静默执行内存优化。" />
                         <!--<local:MyTextBox Grid.Row="2" Grid.Column="3" Width="100" VerticalAlignment="Center" Margin="30,0,0,0" Text="2048 MB" />-->
                     </Grid>
+                    <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
+                        <local:MyButton x:Name="BtnRamRecommend" Text="按本机内存推荐" MinWidth="136" Padding="13,0" ColorType="Highlight" />
+                        <TextBlock x:Name="LabRamRecommend" VerticalAlignment="Center" Margin="16,0,0,0" FontSize="13" Opacity="0.6"
+                                   Text="自动切到自定义，并按物理内存填一个合适值（改完随时能自己拖）" />
+                    </StackPanel>
                     <Grid x:Name="PanRamDisplay" Margin="0,11,2,0" SnapsToDevicePixels="True" Grid.Row="1" Grid.ColumnSpan="2" Grid.Column="1">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition x:Name="ColumnRamUsed" Width="4.7*"/>
@@ -227,6 +232,14 @@
                     <TextBlock Margin="0,10,0,0" FontSize="12" Opacity="0.75" TextWrapping="Wrap"
                                Text="开启后平均帧率常见提升 10%~30%，最低帧（也就是卡顿感）改善更明显，具体幅度取决于机器与整合包。只在启动时生效一次，不改游戏文件与存档，启动也不会变慢，随时可以关掉。" />
                     <local:MyHint Text="与「内存管理」的 GC 模式配合：选 G1GC 时叠加激进调优，选 ZGC 时只清理 GC 间隔，不额外改动堆行为。" Margin="0,5,0,0" Theme="Blue" RelativeSetup="HintFpsDeepBoost" CanClose="True" />
+                </StackPanel>
+            </local:MyCard>
+            <local:MyCard Margin="0,0,0,15" Title="存档保护">
+                <StackPanel Margin="25,40,25,20">
+                    <local:MyCheckBox Height="30" Text="启动游戏前自动备份存档（每个版本保留最近 5 份）" local:SettingService.Key="LaunchAutoBackupSaves"
+                        ToolTip="把当前版本隔离目录下的 saves 压缩成 zip，放到 PCL\SaveBackups\，文件名带版本名与时间。&#xa;只备份、不改动原存档；备份失败也只记一条日志，不会挡住启动。" />
+                    <TextBlock Margin="0,10,0,0" FontSize="12" Opacity="0.75" TextWrapping="Wrap"
+                               Text="开之前建议先在 更多 → 百宝箱 里点一次「立即备份存档」试试速度；大型整合包的存档第一次打包会慢几秒，之后每次启动都会自动留一份，出了事随时能翻回来。" />
                 </StackPanel>
             </local:MyCard>
             <local:MyCard Margin="0,0,0,15" Title="高级选项" IsSwapped="True" CanSwap="True">

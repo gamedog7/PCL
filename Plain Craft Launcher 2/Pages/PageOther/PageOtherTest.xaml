@@ -19,11 +19,11 @@
                         </LinearGradientBrush>
                     </Border.Background>
                 </Border>
-                <Image Source="/Plain Craft Launcher 2;component/Images/MascotStand.png" Height="200" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,46,0" Stretch="Uniform" IsHitTestVisible="False" />
+                <Image Source="/Plain Craft Launcher 2;component/Images/MascotStand.png" Height="200" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,46,0" Stretch="Uniform" Cursor="Hand" ToolTip="点一下看板娘" MouseLeftButtonDown="Mascot_Click" />
                 <StackPanel VerticalAlignment="Center" HorizontalAlignment="Left" Margin="32,0,0,0">
                     <TextBlock Text="百宝箱" FontSize="32" FontWeight="Bold" Foreground="#FFFFFFFF" />
                     <TextBlock Text="蔚蓝档案风 · 学园小工具合集" FontSize="14" Foreground="#E6FFFFFF" Margin="2,8,0,0" />
-                    <TextBlock Text="内存优化 / 垃圾清理 / 今日人品 / 自定义下载" FontSize="12" Foreground="#BFFFFFFF" Margin="2,12,0,0" />
+                    <TextBlock Text="内存优化 / 垃圾清理 / 存档备份 / 诊断打包 / 游戏模式 / 最近启动" FontSize="12" Foreground="#BFFFFFFF" Margin="2,12,0,0" />
                 </StackPanel>
             </Grid>
 
@@ -87,6 +87,50 @@
                 </StackPanel>
             </local:MyCard>
 
+            <local:MyCard Margin="0,0,0,15" Title="存档备份">
+                <StackPanel Margin="21,42,21,18">
+                    <TextBlock TextWrapping="Wrap" FontSize="13" Opacity="0.68"
+                               Text="把当前选中版本的 saves 目录压成 zip，存到 PCL\SaveBackups\，每个版本只保留最近 5 份。设置 → 启动设置 里的「存档保护」可以打开启动前自动备份。" />
+                    <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
+                        <local:MyButton x:Name="BtnBackupSaves" Text="立即备份存档" MinWidth="132" Padding="13,0" ColorType="Highlight" />
+                        <local:MyButton x:Name="BtnOpenBackup" Text="打开备份目录" MinWidth="132" Padding="13,0" Margin="12,0,0,0" />
+                        <TextBlock x:Name="LabBackup" VerticalAlignment="Center" Margin="16,0,0,0" FontSize="13" Opacity="0.6" Text="尚未运行" />
+                    </StackPanel>
+                </StackPanel>
+            </local:MyCard>
+
+            <local:MyCard Margin="0,0,0,15" Title="诊断日志打包">
+                <StackPanel Margin="21,42,21,18">
+                    <TextBlock TextWrapping="Wrap" FontSize="13" Opacity="0.68"
+                               Text="把 PCL 日志、当前版本的最近游戏日志和一份系统信息打成一个 zip。发 issue 的时候直接把这个包拖进去，比截图管用得多。" />
+                    <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
+                        <local:MyButton x:Name="BtnPackDiag" Text="打包诊断日志" MinWidth="132" Padding="13,0" ColorType="Highlight" />
+                        <TextBlock x:Name="LabDiag" VerticalAlignment="Center" Margin="16,0,0,0" FontSize="13" Opacity="0.6" Text="尚未运行" />
+                    </StackPanel>
+                </StackPanel>
+            </local:MyCard>
+
+            <local:MyCard Margin="0,0,0,15" Title="Windows 游戏模式">
+                <StackPanel Margin="21,42,21,18">
+                    <TextBlock TextWrapping="Wrap" FontSize="13" Opacity="0.68"
+                               Text="游戏模式会让 Windows 把 CPU、GPU 优先分给正在运行的游戏，并压住后台更新与通知。写的是当前用户的设置，随时能在 Windows 设置 → 游戏 里改回来。" />
+                    <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
+                        <local:MyButton x:Name="BtnGameModeOn" Text="一键开启" MinWidth="132" Padding="13,0" ColorType="Highlight" />
+                        <local:MyButton x:Name="BtnGameModeOff" Text="关闭" MinWidth="100" Padding="13,0" Margin="12,0,0,0" />
+                        <TextBlock x:Name="LabGameMode" VerticalAlignment="Center" Margin="16,0,0,0" FontSize="13" Opacity="0.6" Text="读取中……" />
+                    </StackPanel>
+                </StackPanel>
+            </local:MyCard>
+
+            <local:MyCard Margin="0,0,0,15" Title="最近启动">
+                <StackPanel Margin="21,42,21,18">
+                    <TextBlock TextWrapping="Wrap" FontSize="13" Opacity="0.68"
+                               Text="每次成功启动游戏都会记一行，只留最近 10 条。" />
+                    <TextBlock x:Name="LabHistory" TextWrapping="Wrap" FontSize="13" Margin="0,12,0,0" Text="暂无记录" />
+                    <local:MyButton x:Name="BtnClearHistory" Text="清空记录" MinWidth="120" Padding="13,0" Margin="0,14,0,0" HorizontalAlignment="Left" />
+                </StackPanel>
+            </local:MyCard>
+
             <local:MyCard Margin="0,0,0,25" Title="快捷入口">
                 <StackPanel Margin="21,42,21,18">
                     <TextBlock TextWrapping="Wrap" FontSize="13" Opacity="0.68"
@@ -95,6 +139,11 @@
                         <local:MyButton x:Name="BtnOpenLog" Text="打开日志" MinWidth="120" Padding="13,0" Margin="0,0,12,0" />
                         <local:MyButton x:Name="BtnOpenCache" Text="打开缓存" MinWidth="120" Padding="13,0" Margin="0,0,12,0" />
                         <local:MyButton x:Name="BtnOpenConfig" Text="打开配置" MinWidth="120" Padding="13,0" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                        <local:MyButton x:Name="BtnOpenGameDir" Text="打开游戏目录" MinWidth="124" Padding="13,0" Margin="0,0,12,0" />
+                        <local:MyButton x:Name="BtnOpenSaves" Text="打开存档目录" MinWidth="124" Padding="13,0" Margin="0,0,12,0" />
+                        <local:MyButton x:Name="BtnOpenScreenshots" Text="打开截图目录" MinWidth="124" Padding="13,0" />
                     </StackPanel>
                 </StackPanel>
             </local:MyCard>

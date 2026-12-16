@@ -1,3 +1,5 @@
+Imports System.Diagnostics
+
 Public Class PageSetupSystem
 
 
@@ -127,6 +129,65 @@ Public Class PageSetupSystem
     Private Sub BtnSystemSettingImp_Click(sender As Object, e As MouseButtonEventArgs) Handles BtnSystemSettingImp.Click
         Hint("该功能尚在开发中！")
     End Sub
+
+#End Region
+
+#Region "镜像节点测速（fork.17）"
+
+    Private Sub BtnMirrorTest_Click(sender As Object, e As MouseButtonEventArgs) Handles BtnMirrorTest.Click
+        BtnMirrorTest.IsEnabled = False
+        LabMirrorTest.Text = "正在测速……"
+        RunInNewThread(
+            Sub()
+                Dim Official As Integer = TestMirrorLatency("bmclapi2.bangbang93.com", 443)
+                Dim Backup As Integer = TestMirrorLatency("bmclapi.bangbang93.com", 443)
+                Dim CustomHost As String = ""
+                Dim Custom As Integer = -1
+                Dim Raw As String = Settings.Get(Of String)("ToolDownloadMirrorCustom").Trim()
+                If Raw <> "" Then
+                    Try
+                        If Not Raw.StartsWithF("http") Then Raw = "https://" & Raw
+                        Dim U As New Uri(Raw)
+                        CustomHost = U.Host
+                        Custom = TestMirrorLatency(CustomHost, If(U.Port > 0, U.Port, 443))
+                    Catch
+                        CustomHost = ""
+                    End Try
+                End If
+                Dim Text As String = "官方 " & FormatMs(Official) & " · 备用 " & FormatMs(Backup)
+                If CustomHost <> "" Then Text &= " · 自定义 " & FormatMs(Custom)
+                Dim Best As String = ""
+                Dim BestMs As Integer = Integer.MaxValue
+                If Official >= 0 AndAlso Official < BestMs Then BestMs = Official : Best = "官方节点"
+                If Backup >= 0 AndAlso Backup < BestMs Then BestMs = Backup : Best = "备用节点"
+                If CustomHost <> "" AndAlso Custom >= 0 AndAlso Custom < BestMs Then BestMs = Custom : Best = "自定义节点"
+                If Best <> "" Then Text &= "　最快：" & Best
+                RunInUi(
+                    Sub()
+                        LabMirrorTest.Text = Text
+                        BtnMirrorTest.IsEnabled = True
+                    End Sub)
+            End Sub, "镜像节点测速")
+    End Sub
+
+    Private Shared Function TestMirrorLatency(Host As String, Port As Integer) As Integer
+        Try
+            Dim Watch As Stopwatch = Stopwatch.StartNew()
+            Using Client As New System.Net.Sockets.TcpClient()
+                Dim ConnTask As Task = Client.ConnectAsync(Host, Port)
+                If Not ConnTask.Wait(3000) OrElse Not Client.Connected Then Return -1
+                Watch.Stop()
+                Return CInt(Watch.ElapsedMilliseconds)
+            End Using
+        Catch
+            Return -1
+        End Try
+    End Function
+
+    Private Shared Function FormatMs(Ms As Integer) As String
+        If Ms < 0 Then Return "超时"
+        Return Ms & " ms"
+    End Function
 
 #End Region
 

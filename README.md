@@ -2,9 +2,9 @@
 
 基于 [Meloong-Git/PCL](https://github.com/Meloong-Git/PCL) 2.99.1.1 的第三方修改版：把官方陆续下线的功能接回来，换成学院蓝 + 看板娘的界面，并把下载和启动都提速。安卓版用 [Zalith Launcher 2](https://github.com/ZalithLauncher/ZalithLauncher2) 作启动内核，源码同样在本仓库里。
 
-- 最新版本：**[2.99.1.1-fork.16](https://github.com/gamedog7/PCL/releases/tag/2.99.1.1-fork.16)**（正式版，Windows exe + 安卓五个 ABI）
-- 上一版：**[2.99.1.1-fork.15](https://github.com/gamedog7/PCL/releases/tag/2.99.1.1-fork.15)**（有设置页崩溃，别用）
-- 历史版本：**[2.99.1.1-fork.14-beta](https://github.com/gamedog7/PCL/releases/tag/2.99.1.1-fork.14-beta)**、**[2.99.1.1-fork.13-beta](https://github.com/gamedog7/PCL/releases/tag/2.99.1.1-fork.13-beta)**、**[2.99.1.1-fork.12](https://github.com/gamedog7/PCL/releases/tag/2.99.1.1-fork.12)**
+- 最新版本：**[2.99.1.1-fork.17](https://github.com/gamedog7/PCL/releases/tag/2.99.1.1-fork.17)**（正式版，Windows exe + 安卓五个 ABI，十全十美版）
+- 上一版：**[2.99.1.1-fork.16](https://github.com/gamedog7/PCL/releases/tag/2.99.1.1-fork.16)**（修复设置页崩溃）
+- 历史版本：**[2.99.1.1-fork.15](https://github.com/gamedog7/PCL/releases/tag/2.99.1.1-fork.15)**（有设置页崩溃，别用）、**[2.99.1.1-fork.14-beta](https://github.com/gamedog7/PCL/releases/tag/2.99.1.1-fork.14-beta)**、**[2.99.1.1-fork.13-beta](https://github.com/gamedog7/PCL/releases/tag/2.99.1.1-fork.13-beta)**、**[2.99.1.1-fork.12](https://github.com/gamedog7/PCL/releases/tag/2.99.1.1-fork.12)**
 - 平台：Windows 7 SP1 及以上，需要 .NET Framework 4.8；安卓 8.0（API 26）及以上
 - 性质：第三方 fork，非官方版本，请优先支持原版 PCL
 - B 站：[空间地址](https://space.bilibili.com/3546881030359644)
@@ -43,6 +43,11 @@ android/                  安卓版源码（Kotlin + Compose + Zalith 启动内�
 | 垃圾清理 | 缓存、临时文件、残留 `.tmp` 一键清 |
 | 今日人品 | 每天一个固定随机数，抄作业前先测 |
 | 自定义下载 | 填链接直接多线程拉取，不跳浏览器 |
+| 存档备份 | 一键把当前版本 `saves` 压成 zip 存到 `PCL\SaveBackups\`，每个版本保留最近 5 份 |
+| 诊断日志打包 | PCL 日志 + 游戏日志 + 系统信息打成 zip，发 issue 直接拖 |
+| Windows 游戏模式 | 开关当前用户的 Game Mode 注册表项，让系统优先分配资源 |
+| 最近启动 | 记录最近 10 次成功启动的版本与时间，可一键清空 |
+| 快捷目录 | 直接打开当前版本的游戏 / 存档 / 截图目录 |
 
 ### 4. 下载提速
 
@@ -95,21 +100,37 @@ android/                  安卓版源码（Kotlin + Compose + Zalith 启动内�
 
 低配机与核显笔记本上平均帧率常见提升 10%~30%，最低帧（卡顿感）改善更明显；高配机收益主要在帧率稳定性。启动速度不受影响，不改游戏文件。
 
+### 9. 十全十美（fork.17 的十个新功能）
+
+| # | 功能 | 位置 | 说明 |
+| --- | --- | --- | --- |
+| 1 | 壁纸自动轮播 | 设置 → 界面 → 壁纸 | 关闭 / 每 1 / 5 / 15 分钟，按六张壁纸的顺序自动换下一张并弹提示 |
+| 2 | 存档保护 | 设置 → 启动 → 存档保护 | 启动前自动把当前版本的 `saves` 压成 zip，每个版本保留最近 5 份；失败只记日志不挡启动 |
+| 3 | 镜像节点测速 | 设置 → 系统 → 下载镜像节点 | 一次测官方 / 备用 / 自定义三个节点的 TCP 延迟，标出最快的一个 |
+| 4 | 智能内存推荐 | 设置 → 启动 → 内存分配 | 按本机物理内存分档推荐（2G→1G … 32G→12G），一键切到自定义并填好滑块 |
+| 5 | 一键诊断打包 | 更多 → 百宝箱 → 诊断日志打包 | 收集 PCL 日志、LatestLaunch.bat、游戏 latest/debug 日志、最新 crash-report 与系统信息 |
+| 6 | Windows 游戏模式 | 更多 → 百宝箱 → Windows 游戏模式 | 一键开关当前用户的 `HKCU\Software\Microsoft\GameBar` 各项，随时可在系统设置改回 |
+| 7 | 最近启动记录 | 更多 → 百宝箱 → 最近启动 | 每次启动成功记一行版本与时间，最多 10 条，可一键清空 |
+| 8 | 快捷目录入口 | 更多 → 百宝箱 → 快捷入口 | 一键打开当前版本的游戏目录 / 存档目录 / 截图目录 |
+| 9 | 检查 fork 更新 | 更多 → 关于 → 检查 fork 更新 | 读取 GitHub Releases 最新 tag 并与当前版本比对，可一键打开发布页 |
+| 10 | 看板娘彩蛋 | 主页横幅、百宝箱头图 | 点一下看板娘，随机蹦出一句蔚蓝档案风格的台词 |
+
 ## 下载
 
-最新正式版：**[2.99.1.1-fork.16](https://github.com/gamedog7/PCL/releases/tag/2.99.1.1-fork.16)** · [整页 Releases](https://github.com/gamedog7/PCL/releases)
+最新正式版：**[2.99.1.1-fork.17](https://github.com/gamedog7/PCL/releases/tag/2.99.1.1-fork.17)** · [整页 Releases](https://github.com/gamedog7/PCL/releases)
 
 | 平台 | 文件 |
 | --- | --- |
-| Windows | `PCL-2.99.1.1-fork.16.exe`，双击即用，免安装 |
-| 安卓（通用，全 ABI） | `PCL-2.99.1.1-fork.16-android.apk` |
-| 安卓 arm64 | `PCL-2.99.1.1-fork.16-android-arm64-v8a.apk`，体积小一半 |
-| 安卓 armeabi-v7a | `PCL-2.99.1.1-fork.16-android-armeabi-v7a.apk` |
-| 安卓 x86 / x86_64 | `PCL-2.99.1.1-fork.16-android-x86.apk` / `-x86_64.apk` |
+| Windows | `PCL-2.99.1.1-fork.17.exe`，双击即用，免安装 |
+| 安卓（通用，全 ABI） | `PCL-2.99.1.1-fork.17-android.apk` |
+| 安卓 arm64 | `PCL-2.99.1.1-fork.17-android-arm64-v8a.apk`，体积小一半 |
+| 安卓 armeabi-v7a | `PCL-2.99.1.1-fork.17-android-armeabi-v7a.apk` |
+| 安卓 x86 / x86_64 | `PCL-2.99.1.1-fork.17-android-x86.apk` / `-x86_64.apk` |
 
 Windows 和安卓都在本仓库同一个 Releases 页面里，安卓包的编译与上传由工作流自动完成。
 
-历史版本（fork.6 ~ fork.14）都保留着，没有覆盖：
+历史版本（fork.6 ~ fork.16）都保留着，没有覆盖：
+[fork.16](https://github.com/gamedog7/PCL/releases/tag/2.99.1.1-fork.16) ·
 [fork.15](https://github.com/gamedog7/PCL/releases/tag/2.99.1.1-fork.15) ·
 [fork.14-beta](https://github.com/gamedog7/PCL/releases/tag/2.99.1.1-fork.14-beta) ·
 [fork.13-beta](https://github.com/gamedog7/PCL/releases/tag/2.99.1.1-fork.13-beta) ·

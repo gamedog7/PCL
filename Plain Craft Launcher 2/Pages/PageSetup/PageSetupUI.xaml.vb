@@ -637,6 +637,21 @@ Refresh:
     'fork 定制：内置壁纸选择
     Private Shared ReadOnly WallNames As String() = {"学园走廊", "教室夕阳", "学园天台", "图书馆", "樱花庭院", "夜色校舍"}
 
+    ''' <summary>
+    ''' fork.17：壁纸名字（供自动轮播提示用）。
+    ''' </summary>
+    Public Shared Function GetWallName(Index As Integer) As String
+        Index = Math.Max(0, Math.Min(WallNames.Length - 1, Index))
+        Return WallNames(Index)
+    End Function
+
+    ''' <summary>
+    ''' fork.17：自动轮播后同步设置页里的选中描边。
+    ''' </summary>
+    Public Sub RefreshWallSelectionPublic(Index As Integer)
+        RefreshWallSelection(Index)
+    End Sub
+
     Private Sub WallItem_Click(sender As Object, e As MouseButtonEventArgs)
         Dim Item As FrameworkElement = TryCast(sender, FrameworkElement)
         If Item Is Nothing OrElse Item.Tag Is Nothing Then Return

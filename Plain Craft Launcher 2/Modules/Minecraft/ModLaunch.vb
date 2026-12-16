@@ -132,17 +132,24 @@ Public Module ModLaunch
                 New LoaderTask(Of Integer, Integer)("结束处理", AddressOf McLaunchEnd) With {.ProgressWeight = 1}
             }
             '内存优化
+            Dim RamTaskInserted As Boolean = False
             Select Case Settings.Get(Of Integer)("VersionRamOptimize", Instance:=McInstanceSelected)
                 Case 0 '全局
                     If Settings.Get(Of Boolean)("LaunchArgumentRam") Then '使用全局设置
                         CType(Loaders(2), LoaderCombo(Of String)).Block = False
                         Loaders.Insert(3, New LoaderTask(Of Integer, Integer)("内存优化", AddressOf McLaunchMemoryOptimize) With {.ProgressWeight = 30})
+                        RamTaskInserted = True
                     End If
                 Case 1 '开启
                     CType(Loaders(2), LoaderCombo(Of String)).Block = False
                     Loaders.Insert(3, New LoaderTask(Of Integer, Integer)("内存优化", AddressOf McLaunchMemoryOptimize) With {.ProgressWeight = 30})
+                    RamTaskInserted = True
                 Case 2 '关闭
             End Select
+            '存档备份（fork.17）
+            If Settings.Get(Of Boolean)("LaunchAutoBackupSaves") Then
+                Loaders.Insert(If(RamTaskInserted, 4, 3), New LoaderTask(Of Integer, Integer)("备份存档", AddressOf McLaunchBackupSaves) With {.ProgressWeight = 10})
+            End If
             Dim LaunchLoader As New LoaderCombo(Of Object)("Minecraft 启动", Loaders) With {.Show = False}
             If McLoginLoader.State = LoadState.Finished Then McLoginLoader.State = LoadState.Waiting '要求重启登录主加载器，它会自行决定是否启动副加载器
             '等待加载器执行并更新 UI
@@ -160,6 +167,7 @@ Public Module ModLaunch
             Select Case LaunchLoader.State
                 Case LoadState.Finished
                     Hint(McInstanceSelected.Name & " 启动成功！", HintType.Green)
+                    PageOtherTest.AddLaunchHistory(McInstanceSelected.Name)
                     '上报
                     If Not IsSavingBatch Then
                         Telemetry("Minecraft 启动成功",
@@ -203,6 +211,36 @@ NextInner:
                 Throw
             End If
         End Try
+    End Sub
+
+#End Region
+
+#Region "存档备份"
+
+    ''' <summary>
+    ''' fork.17：启动前把当前版本的 saves 目录压成 zip 放到 PCL\SaveBackups\，只保留最近 5 份。
+    ''' 任何异常都只记日志，绝不阻断启动。
+    ''' </summary>
+    Private Sub McLaunchBackupSaves(Loader As LoaderTask(Of Integer, Integer))
+        McLaunchLog("存档备份开始")
+        Dim Finished As Boolean = False
+        RunInNewThread(
+        Sub()
+            Try
+                PageOtherTest.BackupSaves(False)
+            Catch ex As Exception
+                Logger.Warn(ex, "自动备份存档失败，游戏仍会正常启动")
+            End Try
+            Finished = True
+        End Sub, "Launch Backup Saves")
+        Do While Not Finished AndAlso Not Loader.IsCanceled
+            If Loader.Progress < 0.7 Then
+                Loader.Progress += 0.007
+            Else
+                Loader.Progress += (0.95 - Loader.Progress) * 0.02
+            End If
+            Thread.Sleep(100)
+        Loop
     End Sub
 
 #End Region

@@ -347,6 +347,44 @@ PreFin:
         Return RamGive
     End Function
 
+    'fork.17：按本机物理内存一键推荐分配
+    Private Sub BtnRamRecommend_Click(sender As Object, e As MouseButtonEventArgs) Handles BtnRamRecommend.Click
+        Try
+            Dim Total As Double = Math.Round(My.Computer.Info.TotalPhysicalMemory / 1024 / 1024 / 1024, 1)
+            Dim Give As Double
+            Select Case Total
+                Case Is <= 2 : Give = 1
+                Case Is <= 4 : Give = 2
+                Case Is <= 6 : Give = 3
+                Case Is <= 8 : Give = 4
+                Case Is <= 12 : Give = 5
+                Case Is <= 16 : Give = 6
+                Case Is <= 24 : Give = 8
+                Case Is <= 32 : Give = 12
+                Case Else : Give = 16
+            End Select
+            Give = Math.Min(Give, Math.Max(1, Math.Floor(Total - 2)))
+            '把 GB 换算成滑块的档位
+            Dim Value As Integer
+            If Give <= 1.5 Then
+                Value = CInt(Math.Round((Give - 0.3) / 0.1))
+            ElseIf Give <= 8 Then
+                Value = CInt(Math.Round((Give - 1.5) / 0.5)) + 12
+            ElseIf Give <= 16 Then
+                Value = CInt(Math.Round(Give - 8)) + 25
+            Else
+                Value = CInt(Math.Round((Give - 16) / 2)) + 33
+            End If
+            Value = Math.Max(0, Math.Min(CInt(SliderRamCustom.MaxValue), Value))
+            Settings.Set("LaunchRamType", 1)
+            Settings.Set("LaunchRamCustom", Value)
+            Refresh()
+            LabRamRecommend.Text = $"已按 {Total} GB 物理内存设为 {Give:0.#} GB（自定义，可继续手动拖）"
+        Catch ex As Exception
+            Logger.Warn(ex, "智能推荐内存失败")
+        End Try
+    End Sub
+
 #End Region
 
 #Region "Java 选择"

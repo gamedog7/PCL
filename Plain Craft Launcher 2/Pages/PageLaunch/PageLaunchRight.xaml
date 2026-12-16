@@ -19,7 +19,7 @@
                         </LinearGradientBrush>
                     </Border.Background>
                 </Border>
-                <Image Source="/Plain Craft Launcher 2;component/Images/MascotStand.png" Height="146" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,26,-26" Stretch="Uniform" IsHitTestVisible="False" />
+                <Image Source="/Plain Craft Launcher 2;component/Images/MascotStand.png" Height="146" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,26,-26" Stretch="Uniform" Cursor="Hand" ToolTip="点一下看板娘" MouseLeftButtonDown="Mascot_Click" />
                 <StackPanel VerticalAlignment="Center" HorizontalAlignment="Left" Margin="24,0,0,0">
                     <TextBlock Text="学园事务局" FontSize="23" FontWeight="Bold" Foreground="#FFFFFFFF" />
                     <TextBlock Text="蔚蓝档案风主题 · 启动 / 联机 / 下载，全在这页" FontSize="12" Foreground="#CCFFFFFF" Margin="1,7,0,0" />

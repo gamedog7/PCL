@@ -69,6 +69,11 @@
                         <local:MyTextBox x:Name="TextDownloadMirrorCustom" Grid.Row="2" Grid.ColumnSpan="2" Grid.Column="1" local:SettingService.Key="ToolDownloadMirrorCustom"
                                          HintText="https://bmclapi2.bangbang93.com" ToolTip="需兼容 BMCLAPI 的路径格式，留空则使用官方节点。" />
                     </Grid>
+                    <StackPanel Orientation="Horizontal" Margin="0,14,0,4">
+                        <local:MyButton x:Name="BtnMirrorTest" Text="测一下三个节点的延迟" MinWidth="176" Padding="13,0" />
+                        <TextBlock x:Name="LabMirrorTest" VerticalAlignment="Center" Margin="16,0,0,0" FontSize="13" Opacity="0.68"
+                                   Text="点一下，分别和官方 / 备用 / 自定义节点握手一次，看谁最快" TextTrimming="CharacterEllipsis" MaxWidth="520" />
+                    </StackPanel>
                 </StackPanel>
             </local:MyCard>
             <local:MyCard Margin="0,0,0,15" Title="社区资源">
