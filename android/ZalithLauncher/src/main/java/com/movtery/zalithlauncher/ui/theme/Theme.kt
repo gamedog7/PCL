@@ -579,6 +579,82 @@ private val verdantDawnDark = darkColorScheme(
     surfaceContainerHighest = surfaceContainerHighestDark.verdantDawn,
 )
 
+private val blueArchiveLight = lightColorScheme(
+    primary = Color(0xFF1370F3),
+    onPrimary = Color(0xFFFFFFFF),
+    primaryContainer = Color(0xFF4890F5),
+    onPrimaryContainer = Color(0xFFFFFFFF),
+    secondary = Color(0xFF1C6FDF),
+    onSecondary = Color(0xFFFFFFFF),
+    secondaryContainer = Color(0xFFD5E6FD),
+    onSecondaryContainer = Color(0xFF0B2F6B),
+    tertiary = Color(0xFF1FA8D8),
+    onTertiary = Color(0xFFFFFFFF),
+    tertiaryContainer = Color(0xFFC9EEFF),
+    onTertiaryContainer = Color(0xFF003449),
+    error = Color(0xFFBA1A1A),
+    onError = Color(0xFFFFFFFF),
+    errorContainer = Color(0xFFFFDAD6),
+    onErrorContainer = Color(0xFF410002),
+    background = Color(0xFFF1F7FE),
+    onBackground = Color(0xFF152542),
+    surface = Color(0xFFF1F7FE),
+    onSurface = Color(0xFF152542),
+    surfaceVariant = Color(0xFFD5E6FD),
+    onSurfaceVariant = Color(0xFF41598A),
+    outline = Color(0xFF6E8DC0),
+    outlineVariant = Color(0xFFC2D6F3),
+    scrim = Color(0xFF000000),
+    inverseSurface = Color(0xFF1B2D4F),
+    inverseOnSurface = Color(0xFFEAF2FE),
+    inversePrimary = Color(0xFF96C0F9),
+    surfaceDim = Color(0xFFD5E3F7),
+    surfaceBright = Color(0xFFF8FCFF),
+    surfaceContainerLowest = Color(0xFFFFFFFF),
+    surfaceContainerLow = Color(0xFFF8FBFF),
+    surfaceContainer = Color(0xFFEAF2FE),
+    surfaceContainerHigh = Color(0xFFDCEBFC),
+    surfaceContainerHighest = Color(0xFFCFE3FA),
+)
+
+private val blueArchiveDark = darkColorScheme(
+    primary = Color(0xFF7DB6FF),
+    onPrimary = Color(0xFF00315F),
+    primaryContainer = Color(0xFF1E4FA8),
+    onPrimaryContainer = Color(0xFFD5E7FB),
+    secondary = Color(0xFF9CC4FF),
+    onSecondary = Color(0xFF0A3A78),
+    secondaryContainer = Color(0xFF2A4E86),
+    onSecondaryContainer = Color(0xFFD5E7FB),
+    tertiary = Color(0xFF56CEFF),
+    onTertiary = Color(0xFF00344A),
+    tertiaryContainer = Color(0xFF134E6B),
+    onTertiaryContainer = Color(0xFFC9EEFF),
+    error = Color(0xFFFFB4AB),
+    onError = Color(0xFF690005),
+    errorContainer = Color(0xFF93000A),
+    onErrorContainer = Color(0xFFFFDAD6),
+    background = Color(0xFF0B1730),
+    onBackground = Color(0xFFE3EDFB),
+    surface = Color(0xFF0B1730),
+    onSurface = Color(0xFFE3EDFB),
+    surfaceVariant = Color(0xFF243A5E),
+    onSurfaceVariant = Color(0xFFB9CCE8),
+    outline = Color(0xFF8AA3CA),
+    outlineVariant = Color(0xFF3A5378),
+    scrim = Color(0xFF000000),
+    inverseSurface = Color(0xFFE3EDFB),
+    inverseOnSurface = Color(0xFF1B2D4F),
+    inversePrimary = Color(0xFF1370F3),
+    surfaceDim = Color(0xFF0B1730),
+    surfaceBright = Color(0xFF2C446B),
+    surfaceContainerLowest = Color(0xFF07101F),
+    surfaceContainerLow = Color(0xFF12223F),
+    surfaceContainer = Color(0xFF16294A),
+    surfaceContainerHigh = Color(0xFF1C3258),
+    surfaceContainerHighest = Color(0xFF233C66),
+)
+
 private fun customLight(
     color: Color,
     style: PaletteStyle,
@@ -628,6 +704,7 @@ fun ZalithLauncherTheme(
                 ColorThemeType.VELVET_ROSE -> velvetRoseDark
                 ColorThemeType.MISTWAVE -> mistwaveDark
                 ColorThemeType.GLACIER -> glacierDark
+                ColorThemeType.BLUE_ARCHIVE -> blueArchiveDark
                 ColorThemeType.VERDANTFIELD -> verdantFieldDark
                 ColorThemeType.URBAN_ASH -> urbanAshDark
                 ColorThemeType.VERDANT_DAWN -> verdantDawnDark
@@ -643,6 +720,7 @@ fun ZalithLauncherTheme(
                 ColorThemeType.VELVET_ROSE -> velvetRoseLight
                 ColorThemeType.MISTWAVE -> mistwaveLight
                 ColorThemeType.GLACIER -> glacierLight
+                ColorThemeType.BLUE_ARCHIVE -> blueArchiveLight
                 ColorThemeType.VERDANTFIELD -> verdantFieldLight
                 ColorThemeType.URBAN_ASH -> urbanAshLight
                 ColorThemeType.VERDANT_DAWN -> verdantDawnLight

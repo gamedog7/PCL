@@ -27,9 +27,11 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -61,6 +63,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.painter.Painter
@@ -68,8 +71,11 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.constraintlayout.compose.ConstraintLayout
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.entryProvider
@@ -80,6 +86,7 @@ import com.movtery.zalithlauncher.game.version.installed.Version
 import com.movtery.zalithlauncher.game.version.installed.VersionsManager
 import com.movtery.zalithlauncher.path.PathManager
 import com.movtery.zalithlauncher.setting.LauncherSettings
+import com.movtery.zalithlauncher.setting.enums.LauncherWallpaper
 import com.movtery.zalithlauncher.ui.AndroidStringText
 import com.movtery.zalithlauncher.ui.androidText
 import com.movtery.zalithlauncher.ui.components.BackgroundCard
@@ -159,10 +166,15 @@ fun MainScreen(
     val inLauncherScreen = mainScreenKey == null || mainScreenKey is NormalNavKey.LauncherMain
 
     val isBackgroundValid = LocalBackgroundViewModel.current?.isValid == true
+    //fork.18-beta：内置学园壁纸也算有效背景
+    val isBuiltinWallpaper = LauncherSettings.launcherWallpaper.state != LauncherWallpaper.Off
     val launcherBackgroundOpacity = LauncherSettings.launcherBackgroundOpacity.state.toFloat() / 100f
 
     val backgroundColor = if (isBackgroundValid) {
         backgroundColor().copy(alpha = launcherBackgroundOpacity)
+    } else if (isBuiltinWallpaper) {
+        //与 Windows 端一致的淡背景：壁纸透出约一半
+        backgroundColor().copy(alpha = 0.52f)
     } else backgroundColor()
 
     Surface(
@@ -177,7 +189,7 @@ fun MainScreen(
             TopBar(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(40.dp),
+                    .height(48.dp),
                 mainScreenKey = mainScreenKey,
                 inLauncherScreen = inLauncherScreen,
                 taskRunning = taskRunning,
@@ -268,181 +280,218 @@ private fun <E: TitledNavKey> TopBar(
     val inDownloadScreen = mainScreenKey is NestedNavKey.Download
     val inSettingsScreen = mainScreenKey is NestedNavKey.Settings
 
+    //fork.18-beta：PCL 蔚蓝档案风渐变标题栏（深海蓝 → 学院蓝 → 天青）
+    val titleBarBrush = Brush.horizontalGradient(
+        colors = listOf(
+            Color(0xFF1F55C1),
+            Color(0xFF1C90E3),
+            Color(0xFF33CCEB)
+        )
+    )
+
     CompositionLocalProvider(
-        LocalContentColor provides contentColor
+        LocalContentColor provides Color.White
     ) {
-        ConstraintLayout(modifier = modifier) {
-            val (backCenter, title, endButtons) = createRefs()
+        BoxWithConstraints(
+            modifier = modifier.background(titleBarBrush)
+        ) {
+            val showTabLabels = maxWidth >= 620.dp
+            ConstraintLayout(modifier = Modifier.fillMaxSize()) {
+                val (backCenter, title, endButtons) = createRefs()
 
-            val backDispatcher = LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
+                val backDispatcher = LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
 
-            Row(
-                modifier = Modifier
-                    .constrainAs(backCenter) {
-                        start.linkTo(parent.start)
-                        top.linkTo(parent.top)
-                        bottom.linkTo(parent.bottom)
-                    }
-                    .fillMaxHeight()
-            ) {
-                AnimatedVisibility(
-                    visible = !inLauncherScreen
+                Row(
+                    modifier = Modifier
+                        .constrainAs(backCenter) {
+                            start.linkTo(parent.start)
+                            top.linkTo(parent.top)
+                            bottom.linkTo(parent.bottom)
+                        }
+                        .fillMaxHeight()
                 ) {
-                    Row(modifier = Modifier.fillMaxHeight()) {
-                        Spacer(Modifier.width(12.dp))
+                    AnimatedVisibility(
+                        visible = !inLauncherScreen
+                    ) {
+                        Row(modifier = Modifier.fillMaxHeight()) {
+                            Spacer(Modifier.width(12.dp))
 
-                        IconButton(
-                            modifier = Modifier.fillMaxHeight(),
-                            onClick = {
-                                if (!inLauncherScreen) {
-                                    //不在主屏幕时才允许返回
-                                    backDispatcher?.onBackPressed() ?: run {
-                                        onScreenBack()
+                            IconButton(
+                                modifier = Modifier.fillMaxHeight(),
+                                onClick = {
+                                    if (!inLauncherScreen) {
+                                        //不在主屏幕时才允许返回
+                                        backDispatcher?.onBackPressed() ?: run {
+                                            onScreenBack()
+                                        }
                                     }
                                 }
+                            ) {
+                                Icon(
+                                    modifier = Modifier.size(24.dp),
+                                    painter = painterResource(R.drawable.ic_arrow_back),
+                                    contentDescription = stringResource(R.string.generic_back)
+                                )
                             }
-                        ) {
-                            Icon(
-                                modifier = Modifier.size(24.dp),
-                                painter = painterResource(R.drawable.ic_arrow_back),
-                                contentDescription = stringResource(R.string.generic_back)
-                            )
-                        }
 
-                        IconButton(
-                            modifier = Modifier.fillMaxHeight(),
-                            onClick = {
-                                if (!inLauncherScreen) {
-                                    //不在主屏幕时才允许回到主页面
-                                    toMainScreen()
+                            IconButton(
+                                modifier = Modifier.fillMaxHeight(),
+                                onClick = {
+                                    if (!inLauncherScreen) {
+                                        //不在主屏幕时才允许回到主页面
+                                        toMainScreen()
+                                    }
                                 }
+                            ) {
+                                Icon(
+                                    painter = painterResource(R.drawable.ic_home_filled),
+                                    contentDescription = stringResource(R.string.generic_main_menu)
+                                )
                             }
+                        }
+                    }
+
+                    if (inLauncherScreen) {
+                        //fork.18-beta：PCL 斜体标志
+                        Text(
+                            modifier = Modifier
+                                .padding(start = 18.dp)
+                                .align(Alignment.CenterVertically),
+                            text = "PCL",
+                            color = Color.White,
+                            style = MaterialTheme.typography.titleLarge.copy(
+                                fontWeight = FontWeight.Bold,
+                                fontStyle = FontStyle.Italic,
+                                letterSpacing = 1.sp
+                            )
+                        )
+                    }
+                }
+                val parentRes = mainScreenKey?.title
+                val childRes = (mainScreenKey as? BackStackNavKey<*>)?.currentKey?.title
+
+                if (parentRes != null) {
+                    Crossfade(
+                        modifier = Modifier.constrainAs(title) {
+                            centerVerticallyTo(parent)
+                            start.linkTo(backCenter.end, margin = 12.dp)
+                        },
+                        targetState = parentRes to childRes
+                    ) { (parent, child) ->
+                        val style = MaterialTheme.typography.titleMedium
+                        val titleText = if (child != null) {
+                            androidText(parent, androidText(" - "), child)
+                        } else {
+                            parent
+                        }
+
+                        AndroidStringText(
+                            text = titleText,
+                            style = style,
+                            softWrap = false,
+                            maxLines = 1
+                        )
+                    }
+                } else if (festivals.isNotEmpty() && !inLauncherScreen) {
+                    FestivalTitleText(
+                        modifier = Modifier.constrainAs(title) {
+                            centerVerticallyTo(parent)
+                            start.linkTo(backCenter.end, margin = 16.dp)
+                        },
+                        festivals = festivals,
+                        style = MaterialTheme.typography.titleMedium,
+                        maxLines = 1
+                    )
+                }
+
+                Row(
+                    modifier = Modifier
+                        .constrainAs(endButtons) {
+                            top.linkTo(parent.top)
+                            bottom.linkTo(parent.bottom)
+                            end.linkTo(parent.end, margin = 8.dp)
+                        },
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(2.dp)
+                ) {
+                    AnimatedVisibility(
+                        visible = !(isTasksExpanded || taskRunning),
+                        enter = slideInVertically(
+                            initialOffsetY = { -50 }
+                        ) + fadeIn(),
+                        exit = slideOutVertically(
+                            targetOffsetY = { -50 }
+                        ) + fadeOut()
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .clip(shape = MaterialTheme.shapes.large)
+                                .clickable { changeExpandedState() }
+                                .padding(all = 8.dp)
+                                .width(120.dp),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
+                            LinearProgressIndicator(modifier = Modifier.weight(1f))
                             Icon(
-                                painter = painterResource(R.drawable.ic_home_filled),
-                                contentDescription = stringResource(R.string.generic_main_menu)
+                                modifier = Modifier.size(22.dp),
+                                painter = painterResource(R.drawable.ic_assignment_filled),
+                                contentDescription = stringResource(R.string.main_task_menu)
                             )
                         }
                     }
-                }
-            }
-            val parentRes = mainScreenKey?.title
-            val childRes = (mainScreenKey as? BackStackNavKey<*>)?.currentKey?.title
 
-            Crossfade(
-                modifier = Modifier.constrainAs(title) {
-                    centerVerticallyTo(parent)
-                    start.linkTo(backCenter.end, margin = 16.dp)
-                },
-                targetState = parentRes to childRes
-            ) { (parent, child) ->
-                val style = MaterialTheme.typography.titleMedium
-                val softWarp = false
-                val maxLines = 1
-
-                if (parent == null) {
-                    if (festivals.isEmpty()) {
-                        Text(
-                            text = BuildKeys.LAUNCHER_IDENTIFIER,
-                            style = style,
-                            softWrap = softWarp,
-                            maxLines = maxLines
-                        )
-                    } else {
-                        FestivalTitleText(
-                            festivals = festivals,
-                            style = style,
-                            maxLines = maxLines
-                        )
-                    }
-                } else {
-                    val titleText = if (child != null) {
-                        androidText(parent, androidText(" - "), child)
-                    } else {
-                        parent
-                    }
-
-                    AndroidStringText(
-                        text = titleText,
-                        style = style,
-                        softWrap = softWarp,
-                        maxLines = maxLines
-                    )
-                }
-            }
-
-            Row(
-                modifier = Modifier
-                    .constrainAs(endButtons) {
-                        top.linkTo(parent.top)
-                        bottom.linkTo(parent.bottom)
-                        end.linkTo(parent.end, margin = 12.dp)
-                    },
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                AnimatedVisibility(
-                    visible = !(isTasksExpanded || taskRunning),
-                    enter = slideInVertically(
-                        initialOffsetY = { -50 }
-                    ) + fadeIn(),
-                    exit = slideOutVertically(
-                        targetOffsetY = { -50 }
-                    ) + fadeOut()
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .clip(shape = MaterialTheme.shapes.large)
-                            .clickable { changeExpandedState() }
-                            .padding(all = 8.dp)
-                            .width(120.dp),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalAlignment = Alignment.CenterVertically
+                    IconButton(
+                        modifier = Modifier.size(40.dp),
+                        onClick = openFileManager
                     ) {
-                        LinearProgressIndicator(modifier = Modifier.weight(1f))
                         Icon(
-                            modifier = Modifier.size(22.dp),
-                            painter = painterResource(R.drawable.ic_assignment_filled),
-                            contentDescription = stringResource(R.string.main_task_menu)
+                            painter = painterResource(R.drawable.ic_folder_filled),
+                            contentDescription = null
                         )
                     }
-                }
 
-                IconButton(
-                    onClick = openFileManager
-                ) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_folder_filled),
-                        contentDescription = null
+                    //fork.18-beta：与 Windows 标题栏一致的四页签
+                    TopBarRailItem(
+                        selected = inLauncherScreen,
+                        painter = painterResource(R.drawable.ic_play_arrow_filled),
+                        text = stringResource(R.string.pcl_tab_launch),
+                        showText = showTabLabels || inLauncherScreen,
+                        onClick = {
+                            if (!inLauncherScreen) toMainScreen()
+                        },
+                    )
+
+                    TopBarRailItem(
+                        selected = inMultiplayerScreen,
+                        painter = painterResource(R.drawable.ic_group_filled),
+                        text = stringResource(R.string.terracotta),
+                        showText = showTabLabels,
+                        onClick = {
+                            if (!inMultiplayerScreen) toMultiplayerScreen()
+                        },
+                    )
+
+                    TopBarRailItem(
+                        selected = inDownloadScreen,
+                        painter = painterResource(R.drawable.ic_download_2_filled),
+                        text = stringResource(R.string.generic_download),
+                        showText = showTabLabels,
+                        onClick = {
+                            if (!inDownloadScreen) toDownloadScreen()
+                        },
+                    )
+
+                    TopBarRailItem(
+                        selected = inSettingsScreen,
+                        painter = painterResource(R.drawable.ic_settings_filled),
+                        text = stringResource(R.string.generic_setting),
+                        showText = showTabLabels,
+                        onClick = {
+                            if (!inSettingsScreen) toSettingsScreen()
+                        },
                     )
                 }
-
-                TopBarRailItem(
-                    selected = inMultiplayerScreen,
-                    painter = painterResource(R.drawable.ic_group_filled),
-                    text = stringResource(R.string.terracotta),
-                    onClick = {
-                        if (!inMultiplayerScreen) toMultiplayerScreen()
-                    },
-                )
-
-                TopBarRailItem(
-                    selected = inDownloadScreen,
-                    painter = painterResource(R.drawable.ic_download_2_filled),
-                    text = stringResource(R.string.generic_download),
-                    onClick = {
-                        if (!inDownloadScreen) toDownloadScreen()
-                    },
-                )
-
-                TopBarRailItem(
-                    selected = inSettingsScreen,
-                    painter = painterResource(R.drawable.ic_settings_filled),
-                    text = stringResource(R.string.generic_setting),
-                    onClick = {
-                        if (!inSettingsScreen) toSettingsScreen()
-                    },
-                )
             }
         }
     }
@@ -455,15 +504,16 @@ private fun TopBarRailItem(
     text: String,
     modifier: Modifier = Modifier,
     onClick: () -> Unit = {},
+    showText: Boolean = selected,
     textStyle: TextStyle = MaterialTheme.typography.labelMedium
 ) {
     TextRailItem(
         modifier = modifier,
         onClick = onClick,
         text = {
-            AnimatedVisibility(visible = selected) {
+            if (showText) {
                 Row {
-                    Spacer(modifier = Modifier.width(6.dp))
+                    Spacer(modifier = Modifier.width(5.dp))
                     Text(
                         text = text,
                         style = textStyle
@@ -478,8 +528,11 @@ private fun TopBarRailItem(
             )
         },
         selected = selected,
-        selectedPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
-        unSelectedPadding = PaddingValues(all = 8.dp),
+        selectedPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
+        unSelectedPadding = if (showText) PaddingValues(horizontal = 8.dp, vertical = 4.dp) else PaddingValues(all = 8.dp),
+        backgroundColor = Color.White.copy(alpha = 0.24f),
+        selectedContentColor = Color.White,
+        unselectedContentColor = Color.White.copy(alpha = 0.88f),
     )
 }
 

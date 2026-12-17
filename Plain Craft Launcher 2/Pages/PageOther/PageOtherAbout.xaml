@@ -1677,7 +1677,8 @@
                     <TextBlock TextWrapping="Wrap" FontSize="13" Margin="0,6,0,0" Text="• 启动提速：动画砍半，支持库校验可跳过 SHA1" />
                     <TextBlock TextWrapping="Wrap" FontSize="13" Margin="0,6,0,0" Text="• 安卓版：Zalith 内核，APK 与 EXE 同步更新；模组加载器四合一（Forge / NeoForge / Fabric / Quilt）" />
                     <TextBlock TextWrapping="Wrap" FontSize="13" Margin="0,6,0,0" Text="• fork.17 十全十美：壁纸自动轮播 · 存档保护 · 镜像节点测速 · 智能内存推荐 · 一键诊断 · Windows 游戏模式 · 最近启动 · 快捷目录 · 检查更新 · 看板娘彩蛋" />
-                    <TextBlock TextWrapping="Wrap" FontSize="12" Opacity="0.55" Margin="0,14,0,0" Text="版本 2.99.1.1-fork.17 · 基于 Meloong-Git/PCL 2.99.1.1 修改 · 帧率深度加速（不预渲染、不缓存画面） · 请支持原版与正版游戏" />
+                    <TextBlock TextWrapping="Wrap" FontSize="13" Margin="0,6,0,0" Text="• fork.18-beta 安卓界面百分百还原：渐变标题栏与四页签 · 学园事务局横幅与看板娘 · 六张学园壁纸与自动轮播 · 蓝白主题 · 高亮启动游戏大按钮 · 版本选择按钮" />
+                    <TextBlock TextWrapping="Wrap" FontSize="12" Opacity="0.55" Margin="0,14,0,0" Text="版本 2.99.1.1-fork.18-beta（预发布） · 基于 Meloong-Git/PCL 2.99.1.1 修改 · 帧率深度加速（不预渲染、不缓存画面） · 请支持原版与正版游戏" />
                 </StackPanel>
             </local:MyCard>
             <local:MyCard Margin="0,15,0,0" Title="检查 fork 更新">
@@ -1686,7 +1687,7 @@
                                Text="从 GitHub Releases 读取最新版本号，和当前这份 fork 比对。官方启动器的更新检查不会管这个 fork，所以单独放一个。" />
                     <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
                         <local:MyButton x:Name="BtnForkUpdate" Text="检查 fork 更新" MinWidth="140" Padding="13,0" ColorType="Highlight" />
-                        <TextBlock x:Name="LabForkUpdate" VerticalAlignment="Center" Margin="16,0,0,0" FontSize="13" Opacity="0.6" Text="当前版本：2.99.1.1-fork.17" />
+                        <TextBlock x:Name="LabForkUpdate" VerticalAlignment="Center" Margin="16,0,0,0" FontSize="13" Opacity="0.6" Text="当前版本：2.99.1.1-fork.18-beta" />
                     </StackPanel>
                 </StackPanel>
             </local:MyCard>

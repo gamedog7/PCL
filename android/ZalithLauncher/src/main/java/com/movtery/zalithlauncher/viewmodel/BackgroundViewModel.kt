@@ -38,6 +38,7 @@ import androidx.lifecycle.viewModelScope
 import com.movtery.zalithlauncher.context.copyLocalFile
 import com.movtery.zalithlauncher.path.PathManager
 import com.movtery.zalithlauncher.setting.LauncherSettings
+import com.movtery.zalithlauncher.setting.enums.LauncherWallpaper
 import com.movtery.zalithlauncher.ui.components.LocalFileRevisions
 import com.movtery.zalithlauncher.utils.image.isGifFile
 import com.movtery.zalithlauncher.utils.image.isImageFile
@@ -229,13 +230,19 @@ val LocalBackgroundViewModel = compositionLocalOf<BackgroundViewModel?> {
 }
 
 @Composable
+private fun hasLauncherBackground(): Boolean {
+    return LocalBackgroundViewModel.current?.isValid == true ||
+            LauncherSettings.launcherWallpaper.state != LauncherWallpaper.Off
+}
+
+@Composable
 fun <E> influencedByBackground(
     value: E,
     influenced: E,
     enabled: Boolean = true
 ): E {
     return if (enabled) {
-        if (LocalBackgroundViewModel.current?.isValid == true) {
+        if (hasLauncherBackground()) {
             influenced
         } else {
             value
@@ -247,5 +254,5 @@ fun <E> influencedByBackground(
 
 @Composable
 fun backgroundVisible(): Boolean {
-    return LocalBackgroundViewModel.current?.isValid == true && LauncherSettings.launcherBackgroundOpacity.state < 100
+    return hasLauncherBackground() && LauncherSettings.launcherBackgroundOpacity.state < 100
 }

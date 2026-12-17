@@ -3256,4 +3256,24 @@
     <string name="download_game_addon_derived_cleanroom">Cleanroom (Forge 1.12.2 community branch): download the installer from its own repository and install it manually.</string>
     <string name="download_game_addon_derived_fabric">Legacy Fabric and Babric (old-version Fabric branches): choose them in the Fabric section above.</string>
     <string name="download_game_addon_derived_quilt">Quilt (Fabric-compatible branch): fully supported above.</string>
+    <string name="theme_color_blue_archive">Blue Archive</string>
+    <string name="wallpaper_builtin_title">Built-in School Wallpaper (Blue Archive)</string>
+    <string name="wallpaper_builtin_summary">Pick one of the six school wallpapers; a custom background image takes priority</string>
+    <string name="wallpaper_auto_title">Wallpaper Auto Rotation</string>
+    <string name="wallpaper_auto_summary">Cycle Corridor → Classroom → Rooftop → Library → Sakura Courtyard → Night Schoolhouse</string>
+    <string name="wallpaper_off">Off</string>
+    <string name="wallpaper_wall1">Academy Corridor</string>
+    <string name="wallpaper_wall2">Dusk Classroom</string>
+    <string name="wallpaper_wall3">Academy Rooftop</string>
+    <string name="wallpaper_wall4">Library</string>
+    <string name="wallpaper_wall5">Sakura Courtyard</string>
+    <string name="wallpaper_wall6">Night Schoolhouse</string>
+    <string name="wallpaper_auto_off">Off</string>
+    <string name="wallpaper_auto_1">Every 1 min</string>
+    <string name="wallpaper_auto_5">Every 5 min</string>
+    <string name="wallpaper_auto_15">Every 15 min</string>
+    <string name="pcl_tab_launch">Launch</string>
+    <string name="pcl_banner_title">Academy Affairs Bureau</string>
+    <string name="pcl_banner_subtitle">Blue Archive theme · Launch / Multiplayer / Download, all on this page</string>
+    <string name="pcl_version_select">Select Version</string>
 </resources>

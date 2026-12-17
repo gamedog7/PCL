@@ -23,6 +23,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import com.materialkolor.PaletteStyle
 import com.movtery.zalithlauncher.setting.enums.ActionMenuSide
+import com.movtery.zalithlauncher.setting.enums.LauncherWallpaper
+import com.movtery.zalithlauncher.setting.enums.WallpaperAuto
 import com.movtery.zalithlauncher.setting.enums.AppLanguage
 import com.movtery.zalithlauncher.setting.enums.BackgroundBlur
 import com.movtery.zalithlauncher.setting.enums.DarkMode
@@ -36,7 +38,7 @@ object LauncherSettings : SettingsRegistry() {
      */
     val launcherColorTheme = enumSetting(
         "launcherColorTheme",
-        ColorThemeType.GLACIER
+        ColorThemeType.BLUE_ARCHIVE
     )
 
     /**
@@ -82,7 +84,17 @@ object LauncherSettings : SettingsRegistry() {
     /**
      * 主界面操作菜单的停泊侧
      */
-    val launcherActionMenuSide = enumSetting("launcherActionMenuSide", ActionMenuSide.END)
+    val launcherActionMenuSide = enumSetting("launcherActionMenuSide", ActionMenuSide.START)
+
+    /**
+     * fork.18-beta：内置学园壁纸（与 Windows 端一致的六张蔚蓝档案壁纸）
+     */
+    val launcherWallpaper = enumSetting("launcherWallpaper", LauncherWallpaper.Wall1)
+
+    /**
+     * fork.18-beta：内置壁纸自动轮播间隔
+     */
+    val launcherWallpaperAuto = enumSetting("launcherWallpaperAuto", WallpaperAuto.Off)
 
     /**
      * 启动器任务菜单是否展开

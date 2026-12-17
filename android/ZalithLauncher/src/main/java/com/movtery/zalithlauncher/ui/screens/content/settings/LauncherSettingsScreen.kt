@@ -77,6 +77,8 @@ import com.movtery.zalithlauncher.path.PathManager
 import com.movtery.zalithlauncher.setting.LauncherSettings
 import com.movtery.zalithlauncher.setting.enums.AppLanguage
 import com.movtery.zalithlauncher.setting.enums.BackgroundBlur
+import com.movtery.zalithlauncher.setting.enums.LauncherWallpaper
+import com.movtery.zalithlauncher.setting.enums.WallpaperAuto
 import com.movtery.zalithlauncher.setting.enums.DarkMode
 import com.movtery.zalithlauncher.setting.enums.MirrorSourceType
 import com.movtery.zalithlauncher.setting.enums.applyLanguage
@@ -182,6 +184,7 @@ fun LauncherSettingsScreen(
                                 ColorThemeType.VELVET_ROSE -> stringResource(R.string.theme_color_velvet_rose)
                                 ColorThemeType.MISTWAVE -> stringResource(R.string.theme_color_mistwave)
                                 ColorThemeType.GLACIER -> stringResource(R.string.theme_color_glacier)
+                                ColorThemeType.BLUE_ARCHIVE -> stringResource(R.string.theme_color_blue_archive)
                                 ColorThemeType.VERDANTFIELD -> stringResource(R.string.theme_color_verdant_field)
                                 ColorThemeType.URBAN_ASH -> stringResource(R.string.theme_color_urban_ash)
                                 ColorThemeType.VERDANT_DAWN -> stringResource(R.string.theme_color_verdant_dawn)
@@ -238,6 +241,8 @@ fun LauncherSettingsScreen(
 
             //启动器背景设置板块
             LocalBackgroundViewModel.current?.let { backgroundViewModel ->
+                val builtinWallpaper = LauncherSettings.launcherWallpaper.state != LauncherWallpaper.Off
+                val hasBackground = backgroundViewModel.isValid || builtinWallpaper
                 AnimatedItem { ctx ->
                     SettingsCardColumn(
                         modifier = Modifier
@@ -246,7 +251,7 @@ fun LauncherSettingsScreen(
                     ) {
                         SettingsCard(
                             modifier = Modifier.fillMaxWidth(),
-                            position = CardPosition.Top
+                            position = CardPosition.Middle
                         ) {
                             CustomBackground(
                                 modifier = Modifier.fillMaxWidth(),
@@ -254,6 +259,30 @@ fun LauncherSettingsScreen(
                                 submitError = submitError
                             )
                         }
+
+                        //fork.18-beta：内置蔚蓝档案学园壁纸（未设置自定义背景时生效）
+                        EnumSettingsCard(
+                            modifier = Modifier.fillMaxWidth(),
+                            position = CardPosition.Top,
+                            unit = LauncherSettings.launcherWallpaper,
+                            entries = LauncherWallpaper.entries,
+                            title = stringResource(R.string.wallpaper_builtin_title),
+                            summary = stringResource(R.string.wallpaper_builtin_summary),
+                            getRadioText = { stringResource(it.textRes) },
+                            getRadioEnable = { true },
+                            maxItemsInEachRow = 4
+                        )
+
+                        //fork.18-beta：壁纸自动轮播
+                        ListSettingsCard(
+                            modifier = Modifier.fillMaxWidth(),
+                            position = CardPosition.Middle,
+                            unit = LauncherSettings.launcherWallpaperAuto,
+                            items = WallpaperAuto.entries,
+                            title = stringResource(R.string.wallpaper_auto_title),
+                            summary = stringResource(R.string.wallpaper_auto_summary),
+                            getItemText = { stringResource(it.textRes) }
+                        )
 
                         IntSliderSettingsCard(
                             modifier = Modifier.fillMaxWidth(),
@@ -263,7 +292,7 @@ fun LauncherSettingsScreen(
                             summary = stringResource(R.string.settings_launcher_background_opacity_summary),
                             valueRange = LauncherSettings.launcherBackgroundOpacity.floatRange,
                             suffix = "%",
-                            enabled = backgroundViewModel.isValid,
+                            enabled = hasBackground,
                             fineTuningControl = true
                         )
 

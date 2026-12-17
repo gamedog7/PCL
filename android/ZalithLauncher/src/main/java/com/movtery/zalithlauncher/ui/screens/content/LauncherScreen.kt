@@ -18,12 +18,15 @@
 
 package com.movtery.zalithlauncher.ui.screens.content
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -35,12 +38,16 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -53,6 +60,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.LayoutCoordinates
@@ -62,6 +71,7 @@ import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -71,6 +81,7 @@ import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.constraintlayout.compose.ConstraintLayout
 import androidx.constraintlayout.compose.Dimension
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -277,13 +288,25 @@ private fun ContentMenu(
         LocalHomeCardVersionSettings provides onOpenVersionSettings,
         LocalServerCardQuickPlay provides onQuickPlayServer
     ) {
-        HomeGrid(
-            state = gridState,
-            isVisible = isVisible,
+        Column(
             modifier = modifier
                 .fillMaxSize()
                 .animated(ctx)
-        )
+        ) {
+            //fork.18-beta：Windows 端主页同款学园事务局横幅
+            PclHomeBanner(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 12.dp, end = 12.dp, top = 8.dp)
+            )
+            HomeGrid(
+                state = gridState,
+                isVisible = isVisible,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f)
+            )
+        }
     }
 }
 
@@ -414,7 +437,6 @@ private fun Modifier.versionLayout(
 @Composable
 private fun VersionsContent(
     version: Version?,
-    onLaunchGame: (Version?) -> Unit,
     toVersionManageScreen: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -458,7 +480,7 @@ private fun VersionsContent(
                     versions = versions,
                     menuAnchor = versionManagerRow,
                     version = version,
-                    onLaunchGame = onLaunchGame,
+                    onLaunchGame = {},
                     onDismissRequest = { showList = false },
                 )
 
@@ -471,7 +493,7 @@ private fun VersionsContent(
                             swapToVersionManage = toVersionManageScreen,
                             requestOpenVersionList = { showList = versions.isNotEmpty() }
                         )
-                        .padding(horizontal = 8.dp, vertical = 12.dp)
+                        .padding(horizontal = 8.dp, vertical = 10.dp)
                         .onGloballyPositioned { coordinates ->
                             versionManagerRow = coordinates
                         }
@@ -487,19 +509,6 @@ private fun VersionsContent(
                         )
                     }
                 }
-            }
-
-            // 启动游戏按钮
-            ScalingIconButton(
-                modifier = Modifier.padding(end = 8.dp),
-                onClick = {
-                    onLaunchGame(null)
-                }
-            ) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_play_arrow_filled),
-                    contentDescription = stringResource(R.string.main_launch_game),
-                )
             }
         }
     }
@@ -590,20 +599,19 @@ private fun ActionMenuContent(
                 .constrainAs(versionLayout) {
                     bottom.linkTo(anchor = parent.bottom)
                 },
-            verticalArrangement = Arrangement.spacedBy(2.dp)
+            verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            val accShape = rememberSettingsCardShape(CardPosition.Top)
-            val bottomShape = rememberSettingsCardShape(CardPosition.Bottom)
+            val cardShape = RoundedCornerShape(10.dp)
 
             BackgroundCard(
                 modifier = Modifier
                     .fillMaxWidth()
                     .guideNode(
                         key = GuideKeys.Main.Step.Account,
-                        holeShape = accShape,
+                        holeShape = cardShape,
                         preferSide = GuideSide.Below
                     ),
-                shape = accShape,
+                shape = cardShape,
                 onClick = toAccountManageScreen,
             ) {
                 AccountAvatarRow(
@@ -624,18 +632,18 @@ private fun ActionMenuContent(
                     .fillMaxWidth()
                     .guideNode(
                         key = GuideKeys.Main.Step.VersionList,
-                        holeShape = bottomShape,
+                        holeShape = cardShape,
                         preferSide = GuideSide.Above,
                     )
                     .alpha(
                         if (LocalGuideStep.current == GuideKeys.Main.Step.VersionList) 0f else 1f
                     ),
-                horizontalArrangement = Arrangement.spacedBy(2.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 if (isRefreshing) {
                     BackgroundCard(
                         modifier = Modifier.fillMaxWidth(),
-                        shape = bottomShape,
+                        shape = cardShape,
                     ) {
                         LinearProgressIndicator(
                             modifier = Modifier
@@ -648,13 +656,13 @@ private fun ActionMenuContent(
                     version?.let {
                         BackgroundCard(
                             modifier = Modifier.fillMaxHeight(),
-                            shape = rememberSettingsCardShape(CardPosition.BottomStart),
+                            shape = cardShape,
                         ) {
                             Box(
                                 modifier = Modifier
                                     .fillMaxHeight()
                                     .clickable(onClick = toVersionSettingsScreen)
-                                    .padding(start = 12.dp, end = 8.dp),
+                                    .padding(horizontal = 10.dp),
                                 contentAlignment = Alignment.Center
                             ) {
                                 CutoutBox(
@@ -682,20 +690,81 @@ private fun ActionMenuContent(
                         modifier = Modifier
                             .weight(1f)
                             .fillMaxHeight(),
-                        shape = if (version == null) {
-                            bottomShape
-                        } else {
-                            rememberSettingsCardShape(CardPosition.BottomEnd)
-                        },
+                        shape = cardShape,
                     ) {
                         VersionsContent(
                             modifier = Modifier.fillMaxWidth(),
                             version = version,
-                            onLaunchGame = onLaunchGame,
                             toVersionManageScreen = toVersionManageScreen,
                         )
                     }
                 }
+            }
+
+            //fork.18-beta：与 Windows 端一致的 PCL 高亮「启动游戏」大按钮
+            val canLaunch = version != null && !isRefreshing
+            Button(
+                onClick = { onLaunchGame(null) },
+                enabled = canLaunch,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(54.dp),
+                shape = cardShape,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = Color.White,
+                    disabledContainerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.4f),
+                    disabledContentColor = Color.White,
+                ),
+                contentPadding = PaddingValues(0.dp)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .alpha(if (canLaunch) 1f else 0.45f)
+                        .background(
+                            Brush.horizontalGradient(
+                                listOf(
+                                    Color(0xFF1370F3),
+                                    Color(0xFF4890F5),
+                                    Color(0xFF56CEFF)
+                                )
+                            )
+                        ),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_play_arrow_filled),
+                            contentDescription = null
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            text = stringResource(R.string.main_launch_game),
+                            fontSize = 18.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                }
+            }
+
+            //fork.18-beta：PCL 同款「版本选择」按钮
+            OutlinedButton(
+                onClick = toVersionManageScreen,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(36.dp),
+                shape = cardShape,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.7f)),
+                colors = ButtonDefaults.outlinedButtonColors(
+                    contentColor = MaterialTheme.colorScheme.primary
+                ),
+                contentPadding = PaddingValues(0.dp)
+            ) {
+                Text(
+                    text = stringResource(R.string.pcl_version_select),
+                    fontSize = 13.sp
+                )
             }
         }
     }

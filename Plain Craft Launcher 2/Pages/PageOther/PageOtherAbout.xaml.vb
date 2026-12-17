@@ -31,9 +31,9 @@ Public Class PageOtherAbout
         UpdateCheckByButton()
     End Sub
 
-    'fork.17：检查 fork 更新
-    Private Const ForkVersionTag As String = "2.99.1.1-fork.17"
-    Private Const ForkReleasesApi As String = "https://api.github.com/repos/gamedog7/PCL/releases/latest"
+    'fork.18-beta：检查 fork 更新（包含预发布，取最新一条发布）
+    Private Const ForkVersionTag As String = "2.99.1.1-fork.18-beta"
+    Private Const ForkReleasesApi As String = "https://api.github.com/repos/gamedog7/PCL/releases?per_page=1"
 
     Private Sub BtnForkUpdate_Click(sender As Object, e As MouseButtonEventArgs) Handles BtnForkUpdate.Click
         If Not BtnForkUpdate.IsEnabled Then Return
@@ -45,7 +45,9 @@ Public Class PageOtherAbout
                 Dim NewUrl As String = Nothing
                 Try
                     Dim Raw As String = NetRequestByClient(ForkReleasesApi, Timeout:=10000, SimulateBrowserHeaders:=True, RequireJson:=True)
-                    Dim Json As JObject = JObject.Parse(Raw)
+                    Dim Releases As JArray = JArray.Parse(Raw)
+                    If Releases.Count = 0 Then Throw New Exception("Releases 返回为空")
+                    Dim Json As JObject = Releases(0)
                     Dim Tag As String = If(Json("tag_name")?.ToString, "").Trim()
                     Dim Url As String = If(Json("html_url")?.ToString, "").Trim()
                     If Tag = "" Then

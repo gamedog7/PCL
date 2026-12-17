@@ -22,6 +22,7 @@ import android.app.Activity
 import android.net.Uri
 import android.os.Parcelable
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -50,8 +51,11 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -73,6 +77,7 @@ import com.movtery.zalithlauncher.game.version.installed.utils.isBiggerVer
 import com.movtery.zalithlauncher.game.version.installed.utils.isLowerVer
 import com.movtery.zalithlauncher.setting.LauncherSettings
 import com.movtery.zalithlauncher.setting.enums.BackgroundBlur
+import com.movtery.zalithlauncher.setting.enums.LauncherWallpaper
 import com.movtery.zalithlauncher.ui.AndroidStringText
 import com.movtery.zalithlauncher.ui.androidText
 import com.movtery.zalithlauncher.ui.components.AppDialog
@@ -103,6 +108,7 @@ import com.movtery.zalithlauncher.viewmodel.resolveBackgroundBlur
 import com.movtery.zalithlauncher.viewmodel.sendToast
 import com.movtery.zalithlauncher.viewmodel.whiteOverlayAlpha
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withContext
 import kotlinx.parcelize.Parcelize
@@ -553,6 +559,16 @@ fun Background(
     modifier: Modifier = Modifier,
     allowVideo: Boolean = true
 ) {
+    //fork.18-beta：没有自定义背景图时，铺 Windows 端同款蔚蓝档案学园壁纸
+    val builtinWallpaper = LauncherSettings.launcherWallpaper.state
+    if (!viewModel.isValid && builtinWallpaper != LauncherWallpaper.Off) {
+        BuiltinWallpaperBackground(
+            wallpaper = builtinWallpaper,
+            modifier = modifier
+        )
+        return
+    }
+
     val blur = LauncherSettings.backgroundBlur.state
     val opacity = LauncherSettings.launcherBackgroundOpacity.state
     val backgroundMode = LauncherSettings.backgroundBlurType.state == BackgroundBlur.Background
@@ -613,6 +629,56 @@ fun Background(
                 }
             }
         }
+    }
+}
+
+/**
+ * fork.18-beta：内置蔚蓝档案学园壁纸层（渐变底 + 六张壁纸 + 自动轮播）
+ */
+@Composable
+private fun BuiltinWallpaperBackground(
+    wallpaper: LauncherWallpaper,
+    modifier: Modifier = Modifier
+) {
+    val auto = LauncherSettings.launcherWallpaperAuto.state
+    var rotationOffset by remember { mutableIntStateOf(0) }
+
+    LaunchedEffect(auto, wallpaper) {
+        rotationOffset = 0
+        if (auto.minutes > 0) {
+            while (isActive) {
+                delay(auto.minutes * 60_000L)
+                rotationOffset = (rotationOffset + 1) % LauncherWallpaper.rotation.size
+            }
+        }
+    }
+
+    val current = remember(wallpaper, rotationOffset) {
+        val rotation = LauncherWallpaper.rotation
+        val start = rotation.indexOf(wallpaper).coerceAtLeast(0)
+        rotation[(start + rotationOffset) % rotation.size]
+    }
+
+    Box(
+        modifier = modifier
+            .fillMaxSize()
+            .background(
+                Brush.verticalGradient(
+                    listOf(
+                        Color(0xFFF8FCFF),
+                        Color(0xFFEFF8FF),
+                        Color(0xFFE9F4FF)
+                    )
+                )
+            )
+    ) {
+        Image(
+            painter = painterResource(current.drawableRes),
+            contentDescription = null,
+            modifier = Modifier.fillMaxSize(),
+            contentScale = ContentScale.Crop,
+            alpha = 0.92f
+        )
     }
 }
 

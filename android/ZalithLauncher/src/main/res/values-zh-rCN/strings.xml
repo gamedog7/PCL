@@ -1680,4 +1680,24 @@
     <string name="download_game_addon_derived_cleanroom">Cleanroom（Forge 1.12.2 社区分支）：到其官方仓库下载安装器后手动安装。</string>
     <string name="download_game_addon_derived_fabric">Legacy Fabric、Babric（旧版本 Fabric 分支）：在上方 Fabric 分区里直接选择即可。</string>
     <string name="download_game_addon_derived_quilt">Quilt（Fabric 兼容分支）：已在上方完整支持。</string>
+    <string name="theme_color_blue_archive">蔚蓝档案</string>
+    <string name="wallpaper_builtin_title">内置学园壁纸（蔚蓝档案）</string>
+    <string name="wallpaper_builtin_summary">六张蔚蓝档案风学园壁纸任选一张；放自定义背景图时优先显示自定义图</string>
+    <string name="wallpaper_auto_title">壁纸自动轮播</string>
+    <string name="wallpaper_auto_summary">按 走廊 → 教室 → 天台 → 图书馆 → 樱花庭院 → 夜色校舍 的顺序自动换下一张</string>
+    <string name="wallpaper_off">关闭</string>
+    <string name="wallpaper_wall1">学园走廊</string>
+    <string name="wallpaper_wall2">黄昏教室</string>
+    <string name="wallpaper_wall3">学园天台</string>
+    <string name="wallpaper_wall4">图书馆</string>
+    <string name="wallpaper_wall5">樱花庭院</string>
+    <string name="wallpaper_wall6">夜色校舍</string>
+    <string name="wallpaper_auto_off">关闭</string>
+    <string name="wallpaper_auto_1">每 1 分钟</string>
+    <string name="wallpaper_auto_5">每 5 分钟</string>
+    <string name="wallpaper_auto_15">每 15 分钟</string>
+    <string name="pcl_tab_launch">启动</string>
+    <string name="pcl_banner_title">学园事务局</string>
+    <string name="pcl_banner_subtitle">蔚蓝档案风主题 · 启动 / 联机 / 下载，全在这页</string>
+    <string name="pcl_version_select">版本选择</string>
 </resources>

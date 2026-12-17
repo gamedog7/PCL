@@ -2,8 +2,9 @@
 
 基于 [Meloong-Git/PCL](https://github.com/Meloong-Git/PCL) 2.99.1.1 的第三方修改版：把官方陆续下线的功能接回来，换成学院蓝 + 看板娘的界面，并把下载和启动都提速。安卓版用 [Zalith Launcher 2](https://github.com/ZalithLauncher/ZalithLauncher2) 作启动内核，源码同样在本仓库里。
 
-- 最新版本：**[2.99.1.1-fork.17](https://github.com/gamedog7/PCL/releases/tag/2.99.1.1-fork.17)**（正式版，Windows exe + 安卓五个 ABI，十全十美版）
-- 上一版：**[2.99.1.1-fork.16](https://github.com/gamedog7/PCL/releases/tag/2.99.1.1-fork.16)**（修复设置页崩溃）
+- 最新版本：**[2.99.1.1-fork.18-beta](https://github.com/gamedog7/PCL/releases/tag/2.99.1.1-fork.18-beta)**（预发布，Windows exe + 安卓五个 ABI，安卓界面百分百还原蔚蓝档案风）
+- 上一正式版：**[2.99.1.1-fork.17](https://github.com/gamedog7/PCL/releases/tag/2.99.1.1-fork.17)**（十全十美）
+- 更早：**[2.99.1.1-fork.16](https://github.com/gamedog7/PCL/releases/tag/2.99.1.1-fork.16)**（修复设置页崩溃）
 - 历史版本：**[2.99.1.1-fork.15](https://github.com/gamedog7/PCL/releases/tag/2.99.1.1-fork.15)**（有设置页崩溃，别用）、**[2.99.1.1-fork.14-beta](https://github.com/gamedog7/PCL/releases/tag/2.99.1.1-fork.14-beta)**、**[2.99.1.1-fork.13-beta](https://github.com/gamedog7/PCL/releases/tag/2.99.1.1-fork.13-beta)**、**[2.99.1.1-fork.12](https://github.com/gamedog7/PCL/releases/tag/2.99.1.1-fork.12)**
 - 平台：Windows 7 SP1 及以上，需要 .NET Framework 4.8；安卓 8.0（API 26）及以上
 - 性质：第三方 fork，非官方版本，请优先支持原版 PCL
@@ -115,17 +116,28 @@ android/                  安卓版源码（Kotlin + Compose + Zalith 启动内�
 | 9 | 检查 fork 更新 | 更多 → 关于 → 检查 fork 更新 | 读取 GitHub Releases 最新 tag 并与当前版本比对，可一键打开发布页 |
 | 10 | 看板娘彩蛋 | 主页横幅、百宝箱头图 | 点一下看板娘，随机蹦出一句蔚蓝档案风格的台词 |
 
+### 10. 安卓界面百分百还原（fork.18-beta 预发布）
+
+| 项目 | 说明 |
+| --- | --- |
+| 渐变标题栏 | 与 Windows 相同的 #1F55C1 → #1C90E3 → #33CCEB 渐变，左侧 PCL 标志，四页签：启动 / 联机 / 下载 / 设置 |
+| 学园事务局横幅 | 主页顶部 108dp 渐变横幅「学园事务局」+ 副标题 + 右侧看板娘，点看板娘随机蹦出蔚蓝档案风台词 |
+| 六张学园壁纸 | 与 Windows 相同的 Wall1~6，未设自定义背景时自动铺底，可在 设置 → 界面 → 壁纸 里选择或关闭 |
+| 壁纸自动轮播 | 关闭 / 每 1 / 5 / 15 分钟自动切换下一张 |
+| 蓝白配色 | 新增「蔚蓝档案」主题色并设为默认，卡片、导航栏自动适配 |
+| PCL 启动面板 | 启动页改为左侧面板：账号卡 → 版本卡 → 54dp 高渐变「启动游戏」大按钮 → 「版本选择」按钮 |
+
 ## 下载
 
-最新正式版：**[2.99.1.1-fork.17](https://github.com/gamedog7/PCL/releases/tag/2.99.1.1-fork.17)** · [整页 Releases](https://github.com/gamedog7/PCL/releases)
+最新版本（预发布）：**[2.99.1.1-fork.18-beta](https://github.com/gamedog7/PCL/releases/tag/2.99.1.1-fork.18-beta)** · 最新正式版：[2.99.1.1-fork.17](https://github.com/gamedog7/PCL/releases/tag/2.99.1.1-fork.17) · [整页 Releases](https://github.com/gamedog7/PCL/releases)
 
 | 平台 | 文件 |
 | --- | --- |
-| Windows | `PCL-2.99.1.1-fork.17.exe`，双击即用，免安装 |
-| 安卓（通用，全 ABI） | `PCL-2.99.1.1-fork.17-android.apk` |
-| 安卓 arm64 | `PCL-2.99.1.1-fork.17-android-arm64-v8a.apk`，体积小一半 |
-| 安卓 armeabi-v7a | `PCL-2.99.1.1-fork.17-android-armeabi-v7a.apk` |
-| 安卓 x86 / x86_64 | `PCL-2.99.1.1-fork.17-android-x86.apk` / `-x86_64.apk` |
+| Windows | `PCL-2.99.1.1-fork.18-beta.exe`，双击即用，免安装 |
+| 安卓（通用，全 ABI） | `PCL-2.99.1.1-fork.18-beta-android.apk` |
+| 安卓 arm64 | `PCL-2.99.1.1-fork.18-beta-android-arm64-v8a.apk`，体积小一半 |
+| 安卓 armeabi-v7a | `PCL-2.99.1.1-fork.18-beta-android-armeabi-v7a.apk` |
+| 安卓 x86 / x86_64 | `PCL-2.99.1.1-fork.18-beta-android-x86.apk` / `-x86_64.apk` |
 
 Windows 和安卓都在本仓库同一个 Releases 页面里，安卓包的编译与上传由工作流自动完成。
 
