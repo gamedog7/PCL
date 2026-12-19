@@ -41,4 +41,5 @@ data class GameDownloadInfo(
     val quilt: QuiltVersion? = null,
     val quiltAPI: ModVersion? = null,
     val extraMods: List<Pair<String, ModVersion>> = emptyList(),
+    val fusionMarkerJson: String? = null,
 )

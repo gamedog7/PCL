@@ -378,6 +378,7 @@ Public Class PageDownloadInstall
         FusionIsLoading = False
         FusionConnectorBundle = Nothing
         FusionKiltBundle = Nothing
+        FusionSmartBundle = Nothing
         PendingFusionMode = FusionLoaderMode.None
         PendingFusionBaseLoader = Nothing
         SelectedFusionMode = FusionLoaderMode.None
@@ -433,7 +434,9 @@ Public Class PageDownloadInstall
         If SelectedNeoForge IsNot Nothing Then Name += "-NeoForge_" & SelectedNeoForge.VersionName.BeforeFirst("+")
         If SelectedLiteLoader IsNot Nothing Then Name += "-LiteLoader"
         If SelectedOptiFine IsNot Nothing Then Name += "-OptiFine_" & SelectedOptiFine.DisplayName.Replace(VanillaName & " ", "").Replace(" ", "_")
-        If SelectedFusionMode = FusionLoaderMode.Connector Then
+        If SelectedFusionMode = FusionLoaderMode.Smart Then
+            Name += "-Fusion-Smart"
+        ElseIf SelectedFusionMode = FusionLoaderMode.Connector Then
             Name += "-Fusion-Connector"
         ElseIf SelectedFusionMode = FusionLoaderMode.Kilt Then
             Name += "-Fusion-Kilt"
@@ -1147,13 +1150,14 @@ Public Class PageDownloadInstall
 
 #End Region
 
-#Region "三合一融合（Fabric + Forge + NeoForge）"
+#Region "三合一融合（全高版本 1.20.1 ~ 最新）"
 
     Public SelectedFusionMode As FusionLoaderMode = FusionLoaderMode.None
     Private FusionLoadToken As Integer = 0
     Private FusionIsLoading As Boolean = False
     Private FusionConnectorBundle As FusionBundle = Nothing
     Private FusionKiltBundle As FusionBundle = Nothing
+    Private FusionSmartBundle As FusionBundle = Nothing
     Private PendingFusionMode As FusionLoaderMode = FusionLoaderMode.None
     Private PendingFusionBaseLoader As String = Nothing
 
@@ -1162,24 +1166,38 @@ Public Class PageDownloadInstall
             CardFusion.Visibility = Visibility.Collapsed
             Return
         End If
+        If Not IsModernMcVersion(McVer) Then
+            CardFusion.Visibility = Visibility.Collapsed
+            SelectedFusionMode = FusionLoaderMode.None
+            FusionSmartBundle = Nothing
+            FusionConnectorBundle = Nothing
+            FusionKiltBundle = Nothing
+            Return
+        End If
         CardFusion.Visibility = Visibility.Visible
         FusionLoadToken += 1
         Dim CurrentToken = FusionLoadToken
         FusionIsLoading = True
         FusionConnectorBundle = Nothing
         FusionKiltBundle = Nothing
+        FusionSmartBundle = Nothing
         PendingFusionMode = FusionLoaderMode.None
         PendingFusionBaseLoader = Nothing
         SelectedFusionMode = FusionLoaderMode.None
+        Dim HasNeo As Boolean = (DlNeoForgeListLoader.State = LoadState.Finished AndAlso DlNeoForgeListLoader.Output.Value.Any(Function(v) v.Inherit = McVer))
+        Dim HasFg As Boolean = McVersion.IsStandardFormat(McVer)
+        Dim HasFab As Boolean = (DlFabricListLoader.State = LoadState.Finished AndAlso DlFabricListLoader.Output.Value("game").Any(Function(v) v("version").ToString() = McVer))
         UpdateFusionUI()
         RunInNewThread(Sub()
                            Dim Conn = FetchConnectorBundle(McVer)
                            Dim Kilt = FetchKiltBundle(McVer)
+                           Dim Smart = BuildSmartBundle(McVer, Conn, HasNeo, HasFg, HasFab)
                            RunInUi(Sub()
                                        If CurrentToken <> FusionLoadToken OrElse VanillaName <> McVer Then Return
                                        FusionIsLoading = False
                                        FusionConnectorBundle = Conn
                                        FusionKiltBundle = Kilt
+                                       FusionSmartBundle = Smart
                                        If PendingFusionMode <> FusionLoaderMode.None Then
                                            Dim ModeToApply = PendingFusionMode
                                            PendingFusionMode = FusionLoaderMode.None
@@ -1191,29 +1209,44 @@ Public Class PageDownloadInstall
                        End Sub, "Fusion Probe " & McVer)
     End Sub
 
+    Private Function GetActiveFusionBundle(Mode As FusionLoaderMode) As FusionBundle
+        Select Case Mode
+            Case FusionLoaderMode.Smart : Return FusionSmartBundle
+            Case FusionLoaderMode.Connector : Return FusionConnectorBundle
+            Case FusionLoaderMode.Kilt : Return FusionKiltBundle
+            Case Else : Return Nothing
+        End Select
+    End Function
+
     Private Sub UpdateFusionUI()
-        If Me.GetType() IsNot GetType(PageDownloadInstall) Then
+        If Me.GetType() IsNot GetType(PageDownloadInstall) OrElse Not IsModernMcVersion(VanillaName) Then
             CardFusion.Visibility = Visibility.Collapsed
             Return
         End If
         BtnFusionNone.ColorType = If(SelectedFusionMode = FusionLoaderMode.None, MyButton.ColorState.Highlight, MyButton.ColorState.Normal)
+        BtnFusionSmart.ColorType = If(SelectedFusionMode = FusionLoaderMode.Smart, MyButton.ColorState.Highlight, MyButton.ColorState.Normal)
         BtnFusionConnector.ColorType = If(SelectedFusionMode = FusionLoaderMode.Connector, MyButton.ColorState.Highlight, MyButton.ColorState.Normal)
         BtnFusionKilt.ColorType = If(SelectedFusionMode = FusionLoaderMode.Kilt, MyButton.ColorState.Highlight, MyButton.ColorState.Normal)
 
         If FusionIsLoading Then
-            LabFusionStatus.Text = $"正在从 Modrinth 探测 MC {VanillaName} 可用的三合一融合组件……"
-            LabFusionNote.Text = "1.20.1：Forge + Sinytra Connector 可同时加载 Forge、Fabric 与早期兼容 Forge 的 NeoForge 模组；1.21+：NeoForge + Sinytra Connector 可同时加载 NeoForge 与 Fabric 模组。"
+            LabFusionStatus.Text = $"正在从 Modrinth 探测 MC {VanillaName} 的融合方案……"
+            LabFusionNote.Text = "全高版本（1.20.1 ~ 26.x+）均支持「全版本智能融合」；低版本（< 1.20.1）自动隐藏。"
             Return
         End If
 
         Select Case SelectedFusionMode
+            Case FusionLoaderMode.Smart
+                If FusionSmartBundle IsNot Nothing AndAlso FusionSmartBundle.Supported Then
+                    LabFusionStatus.Text = "已启用全版本智能融合：" & FusionSmartBundle.SummaryText()
+                    LabFusionNote.Text = FusionSmartBundle.Note
+                End If
             Case FusionLoaderMode.Connector
                 If FusionConnectorBundle IsNot Nothing AndAlso FusionConnectorBundle.Supported Then
-                    LabFusionStatus.Text = "已启用 Connector 融合：" & FusionConnectorBundle.SummaryText()
+                    LabFusionStatus.Text = "已启用 Connector 原生融合：" & FusionConnectorBundle.SummaryText()
                     LabFusionNote.Text = FusionConnectorBundle.Note
                 Else
-                    LabFusionStatus.Text = If(FusionConnectorBundle?.SummaryText(), "当前版本暂不支持 Connector 融合")
-                    LabFusionNote.Text = "推荐切换到 MC 1.20.1（Forge 底座）或 1.21.1（NeoForge 底座）。"
+                    LabFusionStatus.Text = If(FusionConnectorBundle?.SummaryText(), "当前版本暂不支持 Connector 原生融合")
+                    LabFusionNote.Text = "可直接点击「全版本智能融合（推荐）」，支持全部 1.20.1 ~ 最新版本。"
                 End If
             Case FusionLoaderMode.Kilt
                 If FusionKiltBundle IsNot Nothing AndAlso FusionKiltBundle.Supported Then
@@ -1221,27 +1254,33 @@ Public Class PageDownloadInstall
                     LabFusionNote.Text = FusionKiltBundle.Note
                 Else
                     LabFusionStatus.Text = If(FusionKiltBundle?.SummaryText(), "当前版本暂不支持 Kilt 融合")
-                    LabFusionNote.Text = "目前 Kilt 主要支持 MC 1.20.1 与 1.21.1。"
+                    LabFusionNote.Text = "可直接点击「全版本智能融合（推荐）」，支持全部 1.20.1 ~ 最新版本。"
                 End If
             Case Else
                 Dim Parts As New List(Of String)
+                If FusionSmartBundle IsNot Nothing AndAlso FusionSmartBundle.Supported Then
+                    Dim ExtraCnt = FusionSmartBundle.Mods.Count
+                    Parts.Add($"智能融合：可用（{FusionSmartBundle.BaseLoader} 底座" & If(ExtraCnt > 0, $" + {ExtraCnt} 个桥接组件", " + 启动前自动换端") & "）")
+                End If
                 If FusionConnectorBundle IsNot Nothing Then
-                    Parts.Add("Connector：" & If(FusionConnectorBundle.Supported, $"可用（{FusionConnectorBundle.BaseLoader} 底座，共 {FusionConnectorBundle.Mods.Count} 个组件）", "不支持"))
+                    Parts.Add("Connector：" & If(FusionConnectorBundle.Supported, "原生可用", "无官方包"))
                 End If
                 If FusionKiltBundle IsNot Nothing Then
-                    Parts.Add("Kilt：" & If(FusionKiltBundle.Supported, $"可用（Fabric 底座，共 {FusionKiltBundle.Mods.Count} 个组件）", "不支持"))
+                    Parts.Add("Kilt：" & If(FusionKiltBundle.Supported, "原生可用", "无官方包"))
                 End If
                 LabFusionStatus.Text = If(Parts.Any, String.Join("  |  ", Parts), "请选择融合模式")
-                If FusionConnectorBundle IsNot Nothing AndAlso FusionConnectorBundle.Supported Then
-                    LabFusionNote.Text = FusionConnectorBundle.Note
-                Else
-                    LabFusionNote.Text = "提示：三合一融合目前在 MC 1.20.1（Forge + Fabric + 早期兼容 Forge 的 NeoForge）和 MC 1.21.1 / 26.x（NeoForge + Fabric）上实测可用。"
+                If FusionSmartBundle IsNot Nothing AndAlso FusionSmartBundle.Supported Then
+                    LabFusionNote.Text = FusionSmartBundle.Note
                 End If
         End Select
     End Sub
 
     Private Sub BtnFusionNone_Click(sender As Object, e As EventArgs) Handles BtnFusionNone.Click
         ApplyFusionMode(FusionLoaderMode.None)
+    End Sub
+
+    Private Sub BtnFusionSmart_Click(sender As Object, e As EventArgs) Handles BtnFusionSmart.Click
+        ApplyFusionMode(FusionLoaderMode.Smart)
     End Sub
 
     Private Sub BtnFusionConnector_Click(sender As Object, e As EventArgs) Handles BtnFusionConnector.Click
@@ -1263,11 +1302,11 @@ Public Class PageDownloadInstall
         End If
         If FusionIsLoading Then
             PendingFusionMode = Mode
-            Hint("正在探测融合组件，加载完成后将自动启用……", HintType.Blue)
+            Hint("正在探测融合方案，加载完成后将自动启用……", HintType.Blue)
             UpdateFusionUI()
             Return
         End If
-        Dim Bundle = If(Mode = FusionLoaderMode.Connector, FusionConnectorBundle, FusionKiltBundle)
+        Dim Bundle = GetActiveFusionBundle(Mode)
         If Bundle Is Nothing OrElse Not Bundle.Supported Then
             Hint(If(Bundle?.SummaryText(), "当前 Minecraft 版本暂不支持该融合模式！"), HintType.Red)
             SelectedFusionMode = FusionLoaderMode.None
@@ -1290,7 +1329,8 @@ Public Class PageDownloadInstall
         TryAutoSelectFusionBaseLoader()
         UpdateFusionUI()
         ReloadSelected()
-        Hint($"已启用{If(Mode = FusionLoaderMode.Connector, " Connector ", " Kilt ")}融合，将自动下载 {Bundle.Mods.Count} 个兼容组件！", HintType.Green)
+        Dim Label = If(Mode = FusionLoaderMode.Smart, "全版本智能融合", If(Mode = FusionLoaderMode.Connector, "Connector 融合", "Kilt 融合"))
+        Hint($"已启用{Label}（{Bundle.BaseLoader} 底座，自动组件 {Bundle.Mods.Count} 个）！", HintType.Green)
     End Sub
 
     Private Sub TryAutoSelectFusionBaseLoader()
@@ -1329,12 +1369,11 @@ Public Class PageDownloadInstall
 
     Private Function BuildSelectedFusionExtraMods() As List(Of NetFile)
         If SelectedFusionMode = FusionLoaderMode.None Then Return Nothing
-        Dim Bundle = If(SelectedFusionMode = FusionLoaderMode.Connector, FusionConnectorBundle, FusionKiltBundle)
+        Dim Bundle = GetActiveFusionBundle(SelectedFusionMode)
         If Bundle Is Nothing OrElse Not Bundle.Supported OrElse Bundle.Mods Is Nothing OrElse Not Bundle.Mods.Any Then Return Nothing
         Dim Result As New List(Of NetFile)
         Dim TempModsDir = Path.Combine(PathTemp, "FusionMods")
         For Each M In Bundle.Mods
-            'Kilt 模式若已通过 PCL 选择了 Fabric API，避免重复下载两份 Fabric API
             If SelectedFusionMode = FusionLoaderMode.Kilt AndAlso SelectedFabricApi IsNot Nothing AndAlso
                String.Equals(M.ProjectId, FabricApiProjectId, StringComparison.OrdinalIgnoreCase) Then
                 Continue For
@@ -1342,6 +1381,18 @@ Public Class PageDownloadInstall
             Result.Add(M.ToNetFile(TempModsDir))
         Next
         Return Result
+    End Function
+
+    Private Function BuildSelectedFusionMarker() As JObject
+        If SelectedFusionMode = FusionLoaderMode.None Then Return Nothing
+        Dim Bundle = GetActiveFusionBundle(SelectedFusionMode)
+        If Bundle Is Nothing OrElse Not Bundle.Supported Then Return Nothing
+        Dim ActualMode As FusionLoaderMode = SelectedFusionMode
+        '若 Smart 模式该版本原生已有 Connector，标记为 connector 以便允许直接保留 Fabric 模组
+        If SelectedFusionMode = FusionLoaderMode.Smart AndAlso FusionConnectorBundle IsNot Nothing AndAlso FusionConnectorBundle.Supported Then
+            ActualMode = FusionLoaderMode.Connector
+        End If
+        Return BuildFusionMarker(ActualMode, VanillaName, Bundle.BaseLoader)
     End Function
 
 #End Region
@@ -1370,6 +1421,7 @@ Public Class PageDownloadInstall
         '提交安装申请
         Dim InstanceName As String = TextSelectName.Text
         Dim ExtraMods As List(Of NetFile) = BuildSelectedFusionExtraMods()
+        Dim Marker As JObject = BuildSelectedFusionMarker()
         Dim Request As New McInstallRequest With {
             .NewInstanceName = InstanceName,
             .InstanceFolder = $"{McFolderSelected}versions\{InstanceName}\",
@@ -1380,7 +1432,8 @@ Public Class PageDownloadInstall
             .FabricApi = SelectedFabricApi,
             .OptiFabric = SelectedOptiFabric,
             .LiteLoaderEntry = SelectedLiteLoader,
-            .ExtraMods = ExtraMods
+            .ExtraMods = ExtraMods,
+            .FusionMarker = Marker
         }
         StartInstall(Request)
     End Sub

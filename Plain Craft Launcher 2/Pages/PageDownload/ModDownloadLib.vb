@@ -1729,6 +1729,10 @@ Retry:
         ''' 额外自动下载进 mods/ 的融合组件（如 Sinytra Connector、Forgified Fabric API、Kilt 等）。
         ''' </summary>
         Public ExtraMods As List(Of NetFile) = Nothing
+        ''' <summary>
+        ''' 实例融合标记（写入 pcl_fusion.json，用于启动前异端模组自动换端）。
+        ''' </summary>
+        Public FusionMarker As JObject = Nothing
     End Class
 
     ''' <summary>
@@ -1903,6 +1907,9 @@ Retry:
             Dim InstanceConfig = New McInstance(VersionFolder).Config
             Configs.McInstallManifest.Set(New McInstallManifest(Versions.McInstallManifestVersion, Target, Date.UtcNow, ManagedFiles), InstanceConfig)
             InstanceConfig.Save()
+            If Request.FusionMarker IsNot Nothing Then
+                ModFusion.WriteFusionMarker(VersionFolder, Request.FusionMarker)
+            End If
         End Sub) With {.Show = False})
         '删除忽略标识
         If Not Request.IsIntermediateOutput Then

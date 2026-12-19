@@ -99,6 +99,18 @@
                 </StackPanel>
             </local:MyCard>
 
+            <local:MyCard Margin="0,0,0,15" Title="三合一智能换端（全高版本 1.20.1 ~ 最新）">
+                <StackPanel Margin="21,42,21,18">
+                    <TextBlock TextWrapping="Wrap" FontSize="13" Opacity="0.68"
+                               Text="扫描当前选中版本的 mods\ 目录，识别每个模组所属加载器；把混入的异端模组通过 Modrinth SHA-1 批量反查，一键替换为当前底座原生版本（原文件安全备份到 mods\.fusion_backup\，不丢文件；低版本自动跳过）。" />
+                    <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
+                        <local:MyButton x:Name="BtnFusionConvert" Text="一键智能换端" MinWidth="132" Padding="13,0" ColorType="Highlight" />
+                        <local:MyButton x:Name="BtnOpenFusionBackup" Text="打开换端备份" MinWidth="132" Padding="13,0" Margin="12,0,0,0" />
+                        <TextBlock x:Name="LabFusionConvert" VerticalAlignment="Center" Margin="16,0,0,0" FontSize="13" Opacity="0.6" Text="尚未运行" />
+                    </StackPanel>
+                </StackPanel>
+            </local:MyCard>
+
             <local:MyCard Margin="0,0,0,15" Title="诊断日志打包">
                 <StackPanel Margin="21,42,21,18">
                     <TextBlock TextWrapping="Wrap" FontSize="13" Opacity="0.68"

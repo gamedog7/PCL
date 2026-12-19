@@ -834,6 +834,14 @@ class GameInstaller(
                 }
             }
 
+            // 写入全高版本智能融合标记 pcl_fusion.json
+            info.fusionMarkerJson?.let { markerJson ->
+                com.movtery.zalithlauncher.game.addons.modloader.fusion.FusionLoaderManager.writeMarker(
+                    versionDir = targetClientDir,
+                    json = markerJson
+                )
+            }
+
             //清除临时游戏目录
             task.updateProgress(-1f)
             task.updateMessage(androidText(R.string.download_install_clear_temp))

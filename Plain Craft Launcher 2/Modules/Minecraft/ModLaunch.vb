@@ -150,6 +150,12 @@ Public Module ModLaunch
             If Settings.Get(Of Boolean)("LaunchAutoBackupSaves") Then
                 Loaders.Insert(If(RamTaskInserted, 4, 3), New LoaderTask(Of Integer, Integer)("备份存档", AddressOf McLaunchBackupSaves) With {.ProgressWeight = 10})
             End If
+            '全高版本智能融合：启动前自动换端（fork.21，仅在启用 pcl_fusion.json 时触发）
+            Dim FusionMarker = ModFusion.ReadFusionMarker(McInstanceSelected.PathVersion)
+            If FusionMarker IsNot Nothing AndAlso If(FusionMarker("autoConvert")?.Value(Of Boolean)(), False) Then
+                Dim InsertIdx = 3 + If(RamTaskInserted, 1, 0) + If(Settings.Get(Of Boolean)("LaunchAutoBackupSaves"), 1, 0)
+                Loaders.Insert(InsertIdx, New LoaderTask(Of Integer, Integer)("智能换端检查", AddressOf McLaunchFusionAutoConvert) With {.ProgressWeight = 5})
+            End If
             Dim LaunchLoader As New LoaderCombo(Of Object)("Minecraft 启动", Loaders) With {.Show = False}
             If McLoginLoader.State = LoadState.Finished Then McLoginLoader.State = LoadState.Waiting '要求重启登录主加载器，它会自行决定是否启动副加载器
             '等待加载器执行并更新 UI
@@ -241,6 +247,26 @@ NextInner:
             End If
             Thread.Sleep(100)
         Loop
+    End Sub
+
+    ''' <summary>
+    ''' fork.21：全高版本智能融合启动前自动扫描 mods\，将异端模组替换为当前底座原生版本。
+    ''' </summary>
+    Private Sub McLaunchFusionAutoConvert(Loader As LoaderTask(Of Integer, Integer))
+        McLaunchLog("智能换端检查开始")
+        Try
+            Dim Report = ModFusion.AutoConvertInstanceMods(McInstanceSelected, Sub(Msg) McLaunchLog("[智能融合] " & Msg))
+            McLaunchLog("[智能融合] " & Report.ShortSummary())
+            If Report.Converted > 0 OrElse Report.DependenciesAdded > 0 Then
+                Hint($"智能融合已自动换端 {Report.Converted} 个模组（补依赖 {Report.DependenciesAdded} 个）", HintType.Green)
+            ElseIf Report.NotFound > 0 Then
+                Hint($"有 {Report.NotFound} 个异端模组暂无对应原生版，详情见日志", HintType.Blue)
+            End If
+        Catch ex As Exception
+            Logger.Warn(ex, "启动前智能换端失败，游戏仍会尝试启动")
+        End Try
+        Loader.Progress = 1
+        McLaunchLog("智能换端检查结束")
     End Sub
 
 #End Region

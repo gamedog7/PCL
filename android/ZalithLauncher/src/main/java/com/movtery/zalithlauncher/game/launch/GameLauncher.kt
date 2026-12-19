@@ -125,6 +125,19 @@ class GameLauncher(
     }
 
     override suspend fun launch(screenSize: IntSize): Int {
+        // 全高版本智能融合：启动前检查 pcl_fusion.json 并自动替换异端模组（仅启用融合的实例触发）
+        runCatching {
+            val report = com.movtery.zalithlauncher.game.addons.modloader.fusion.FusionLoaderManager.autoConvertInstanceMods(version)
+            if (report.converted > 0 || report.dependenciesAdded > 0 || report.notFound > 0) {
+                Logger.info(
+                    TAG,
+                    "Fusion auto-convert: scanned=${report.totalScanned}, converted=${report.converted}, deps=${report.dependenciesAdded}, notFound=${report.notFound}"
+                )
+            }
+        }.onFailure {
+            Logger.warning(TAG, "Fusion auto-convert failed, continuing launch", it)
+        }
+
         val manifest = GSON.fromJson(File(version.getVersionPath(), "${version.getVersionName()}.json").readText(), GameManifest::class.java)
         val clientJar = manifest.inheritsFrom?.let { inheritsFrom ->
             //FIXME: 依赖的是一个原版ID的版本，但这个版本可能是用户自行安装的，只是版本名称与ID一致，不保证客户端真的是对应版本

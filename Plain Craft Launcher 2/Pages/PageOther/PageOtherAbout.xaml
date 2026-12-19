@@ -1680,7 +1680,8 @@
                     <TextBlock TextWrapping="Wrap" FontSize="13" Margin="0,6,0,0" Text="• fork.18-beta 安卓界面百分百还原：渐变标题栏与四页签 · 学园事务局横幅与看板娘 · 六张学园壁纸与自动轮播 · 蓝白主题 · 高亮启动游戏大按钮 · 版本选择按钮" />
                     <TextBlock TextWrapping="Wrap" FontSize="13" Margin="0,6,0,0" Text="• fork.19 绝对顺滑与圆润：切页零等待（去掉 140ms 串行转场等待、进场动画 170ms） · 壁纸与看板娘后台降采样解码并启动预热 · 全局加大圆角（卡片 22dp、横幅 20dp、顶栏底部 20dp、设置项 12/32dp、全局 Material Shapes）" />
                     <TextBlock TextWrapping="Wrap" FontSize="13" Margin="0,6,0,0" Text="• fork.20 三合一融合（Fabric + Forge + NeoForge）：下载选择栏内置 Sinytra Connector 与 Kilt 融合模式；1.20.1 自动配齐 Forge + Connector + Forgified Fabric API + Extras（兼顾早期兼容 Forge 的 NeoForge 模组），1.21+ 自动配齐 NeoForge + Connector + FFAPI + Extras（及 Launchpad 等必选依赖），反向支持 Fabric + Kilt" />
-                    <TextBlock TextWrapping="Wrap" FontSize="12" Opacity="0.55" Margin="0,14,0,0" Text="版本 2.99.1.1-fork.20（正式版） · 基于 Meloong-Git/PCL 2.99.1.1 修改 · 帧率深度加速（不预渲染、不缓存画面） · 请支持原版与正版游戏" />
+                    <TextBlock TextWrapping="Wrap" FontSize="13" Margin="0,6,0,0" Text="• fork.21 全高版本智能融合（1.20.1 ~ 26.4.1+ 全覆盖，跳过低版本）：L1 原生 Connector/Kilt · L2 基础桥接（26.1/26.1.1 FFAPI+Launchpad） · L3 启动前/百宝箱一键异端模组自动换端器（SHA-1 批量反查 Modrinth 替换为底座原生版，原文件备份到 mods\.fusion_backup\）" />
+                    <TextBlock TextWrapping="Wrap" FontSize="12" Opacity="0.55" Margin="0,14,0,0" Text="版本 2.99.1.1-fork.21（正式版） · 基于 Meloong-Git/PCL 2.99.1.1 修改 · 帧率深度加速（不预渲染、不缓存画面） · 请支持原版与正版游戏" />
                 </StackPanel>
             </local:MyCard>
             <local:MyCard Margin="0,15,0,0" Title="检查 fork 更新">
@@ -1689,7 +1690,7 @@
                                Text="从 GitHub Releases 读取最新版本号，和当前这份 fork 比对。官方启动器的更新检查不会管这个 fork，所以单独放一个。" />
                     <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
                         <local:MyButton x:Name="BtnForkUpdate" Text="检查 fork 更新" MinWidth="140" Padding="13,0" ColorType="Highlight" />
-                        <TextBlock x:Name="LabForkUpdate" VerticalAlignment="Center" Margin="16,0,0,0" FontSize="13" Opacity="0.6" Text="当前版本：2.99.1.1-fork.20" />
+                        <TextBlock x:Name="LabForkUpdate" VerticalAlignment="Center" Margin="16,0,0,0" FontSize="13" Opacity="0.6" Text="当前版本：2.99.1.1-fork.21" />
                     </StackPanel>
                 </StackPanel>
             </local:MyCard>

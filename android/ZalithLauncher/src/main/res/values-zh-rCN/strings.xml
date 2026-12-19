@@ -1681,11 +1681,12 @@
     <string name="download_game_addon_derived_fabric">Legacy Fabric、Babric（旧版本 Fabric 分支）：在上方 Fabric 分区里直接选择即可。</string>
     <string name="download_game_addon_derived_quilt">Quilt（Fabric 兼容分支）：已在上方完整支持。</string>
     <string name="download_game_addon_fusion">三合一融合</string>
-    <string name="download_game_addon_fusion_title">三合一融合（Fabric + Forge + NeoForge）</string>
-    <string name="download_game_addon_fusion_desc">通过真实可用的兼容层把多加载器模组放进同一个实例自动安装。1.20.1 为 Forge + Sinytra Connector（支持 Forge + Fabric + 早期兼容 Forge 的 NeoForge）；1.21+ 为 NeoForge + Sinytra Connector（支持 NeoForge + Fabric）。</string>
-    <string name="download_game_addon_fusion_loading">正在从 Modrinth 探测当前版本可用的融合组件…</string>
-    <string name="download_game_addon_fusion_enable_connector">启用 Connector 融合（推荐）</string>
-    <string name="download_game_addon_fusion_enable_kilt">启用 Kilt 反向融合</string>
+    <string name="download_game_addon_fusion_title">三合一融合（全高版本 1.20.1 ~ 最新）</string>
+    <string name="download_game_addon_fusion_desc">全部高版本（1.20.1 ~ 26.x+）均可用：有原生 Sinytra Connector / FFAPI+Launchpad 时自动配齐；其余版本启动前自动扫描 mods/ 通过 Modrinth SHA-1 把异端模组替换为底座原生版（原文件备份到 mods/.fusion_backup/，不丢文件）。低版本（&lt; 1.20.1）自动隐藏。</string>
+    <string name="download_game_addon_fusion_loading">正在从 Modrinth 探测当前版本可用的融合方案…</string>
+    <string name="download_game_addon_fusion_enable_smart">启用全版本智能融合（推荐）</string>
+    <string name="download_game_addon_fusion_enable_connector">Connector 原生融合</string>
+    <string name="download_game_addon_fusion_enable_kilt">Kilt 反向融合</string>
     <string name="download_game_addon_fusion_disable">取消融合</string>
     <string name="download_game_addon_fusion_enabled_connector">已启用 Sinytra Connector 融合</string>
     <string name="download_game_addon_fusion_enabled_kilt">已启用 Kilt 反向融合</string>

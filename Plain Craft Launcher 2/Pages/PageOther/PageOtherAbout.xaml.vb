@@ -32,7 +32,7 @@ Public Class PageOtherAbout
     End Sub
 
     'fork.19：检查 fork 更新（取最新一条发布）
-    Private Const ForkVersionTag As String = "2.99.1.1-fork.20"
+    Private Const ForkVersionTag As String = "2.99.1.1-fork.21"
     Private Const ForkReleasesApi As String = "https://api.github.com/repos/gamedog7/PCL/releases?per_page=1"
 
     Private Sub BtnForkUpdate_Click(sender As Object, e As MouseButtonEventArgs) Handles BtnForkUpdate.Click

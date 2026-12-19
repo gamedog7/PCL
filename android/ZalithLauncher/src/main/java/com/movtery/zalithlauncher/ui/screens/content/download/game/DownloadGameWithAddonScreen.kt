@@ -101,7 +101,7 @@ import kotlinx.coroutines.launch
 
 private class AddonsViewModel(
     private val gameVersion: String,
-    loaderSupports: LoaderVerSupports
+    private val loaderSupports: LoaderVerSupports
 ) : ViewModel() {
     val addonList = AddonList()
     val currentAddon = CurrentAddon()
@@ -111,6 +111,8 @@ private class AddonsViewModel(
     var fusionMode by mutableStateOf(FusionMode.NONE)
         private set
     var fusionLoading by mutableStateOf(true)
+        private set
+    var smartBundle by mutableStateOf<FusionBundle?>(null)
         private set
     var connectorBundle by mutableStateOf<FusionBundle?>(null)
         private set
@@ -123,14 +125,36 @@ private class AddonsViewModel(
     }
 
     fun reloadFusion() {
+        if (!FusionLoaderManager.isModernMcVersion(gameVersion)) {
+            fusionLoading = false
+            smartBundle = null
+            connectorBundle = null
+            kiltBundle = null
+            return
+        }
         fusionLoading = true
         viewModelScope.launch {
             val conn = FusionLoaderManager.fetchConnectorBundle(gameVersion)
             val kilt = FusionLoaderManager.fetchKiltBundle(gameVersion)
+            val smart = FusionLoaderManager.fetchSmartBundle(
+                mcVersion = gameVersion,
+                connectorBundle = conn,
+                hasNeoForge = loaderSupports.isNeoForgeSupports,
+                hasForge = true,
+                hasFabric = loaderSupports.isFabricSupports
+            )
             connectorBundle = conn
             kiltBundle = kilt
+            smartBundle = smart
             fusionLoading = false
         }
+    }
+
+    private fun bundleFor(mode: FusionMode): FusionBundle? = when (mode) {
+        FusionMode.SMART -> smartBundle
+        FusionMode.CONNECTOR -> connectorBundle
+        FusionMode.KILT -> kiltBundle
+        FusionMode.NONE -> null
     }
 
     fun applyFusionMode(mode: FusionMode) {
@@ -139,11 +163,7 @@ private class AddonsViewModel(
             pendingFusionBase = null
             return
         }
-        val bundle = when (mode) {
-            FusionMode.CONNECTOR -> connectorBundle
-            FusionMode.KILT -> kiltBundle
-            FusionMode.NONE -> null
-        } ?: return
+        val bundle = bundleFor(mode) ?: return
         if (!bundle.supported || bundle.baseLoader == null) return
 
         // 清除互斥加载器
@@ -193,14 +213,9 @@ private class AddonsViewModel(
     }
 
     fun buildExtraMods(): List<Pair<String, ModVersion>> {
-        val bundle = when (fusionMode) {
-            FusionMode.CONNECTOR -> connectorBundle
-            FusionMode.KILT -> kiltBundle
-            FusionMode.NONE -> null
-        } ?: return emptyList()
+        val bundle = bundleFor(fusionMode) ?: return emptyList()
         if (!bundle.supported) return emptyList()
         return bundle.mods.mapNotNull { entry ->
-            // Kilt 模式若已自动选了 Fabric API，避免重复下载两份
             if (fusionMode == FusionMode.KILT &&
                 currentAddon.fabricAPIVersion.value != null &&
                 entry.projectId == FABRIC_API_PROJECT_ID
@@ -210,6 +225,17 @@ private class AddonsViewModel(
                 entry.displayName to entry.modVersion
             }
         }
+    }
+
+    fun buildFusionMarkerJson(): String? {
+        val bundle = bundleFor(fusionMode) ?: return null
+        if (!bundle.supported) return null
+        val actualMode = if (fusionMode == FusionMode.SMART && connectorBundle?.supported == true) {
+            FusionMode.CONNECTOR
+        } else {
+            fusionMode
+        }
+        return FusionLoaderManager.buildMarkerJson(actualMode, gameVersion, bundle.baseLoader)
     }
 
     fun reloadOptiFine() = launchAddonReload(
@@ -399,7 +425,8 @@ fun DownloadGameWithAddonScreen(
                                 .takeIf { loaderSupports.isQuiltSupports },
                             quiltAPI = viewModel.currentAddon.quiltAPIVersion.value
                                 .takeIf { loaderSupports.isQuiltSupports },
-                            extraMods = viewModel.buildExtraMods()
+                            extraMods = viewModel.buildExtraMods(),
+                            fusionMarkerJson = viewModel.buildFusionMarkerJson()
                         )
                     )
                 }
@@ -412,6 +439,9 @@ fun DownloadGameWithAddonScreen(
                 isVisible = isVisible
             ) {
                 var loaderFilter by remember { mutableStateOf(0) }
+                val isModernVersion = remember(key.gameVersion) {
+                    FusionLoaderManager.isModernMcVersion(key.gameVersion)
+                }
 
                 AnimatedItem { ctx ->
                     Row(
@@ -427,11 +457,13 @@ fun DownloadGameWithAddonScreen(
                             onClick = { loaderFilter = 0 },
                             label = { Text(stringResource(R.string.download_game_addon_quad)) }
                         )
-                        CheckChip(
-                            selected = loaderFilter == 6,
-                            onClick = { loaderFilter = 6 },
-                            label = { Text(stringResource(R.string.download_game_addon_fusion)) }
-                        )
+                        if (isModernVersion) {
+                            CheckChip(
+                                selected = loaderFilter == 6,
+                                onClick = { loaderFilter = 6 },
+                                label = { Text(stringResource(R.string.download_game_addon_fusion)) }
+                            )
+                        }
                         CheckChip(
                             selected = loaderFilter == 1,
                             onClick = { loaderFilter = 1 },
@@ -468,7 +500,7 @@ fun DownloadGameWithAddonScreen(
 
                 Spacer(Modifier)
 
-                if (loaderFilter == 0 || loaderFilter == 6) {
+                if (isModernVersion && (loaderFilter == 0 || loaderFilter == 6)) {
                     AnimatedItem { ctx ->
                         FusionSection(
                             modifier = Modifier
@@ -477,6 +509,7 @@ fun DownloadGameWithAddonScreen(
                                 .padding(bottom = 10.dp),
                             fusionMode = viewModel.fusionMode,
                             fusionLoading = viewModel.fusionLoading,
+                            smartBundle = viewModel.smartBundle,
                             connectorBundle = viewModel.connectorBundle,
                             kiltBundle = viewModel.kiltBundle,
                             onSelectMode = { viewModel.applyFusionMode(it) },
@@ -913,6 +946,7 @@ private fun FusionSection(
     modifier: Modifier = Modifier,
     fusionMode: FusionMode,
     fusionLoading: Boolean,
+    smartBundle: FusionBundle?,
     connectorBundle: FusionBundle?,
     kiltBundle: FusionBundle?,
     onSelectMode: (FusionMode) -> Unit,
@@ -954,8 +988,26 @@ private fun FusionSection(
                         .horizontalScroll(rememberScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
+                    val smartReady = smartBundle?.supported == true
                     val connReady = connectorBundle?.supported == true
                     val kiltReady = kiltBundle?.supported == true
+
+                    if (fusionMode == FusionMode.SMART) {
+                        OutlinedButton(
+                            onClick = { onSelectMode(FusionMode.NONE) },
+                            shape = RoundedCornerShape(16.dp)
+                        ) {
+                            Text(stringResource(R.string.download_game_addon_fusion_disable))
+                        }
+                    } else {
+                        Button(
+                            onClick = { onSelectMode(FusionMode.SMART) },
+                            enabled = smartReady,
+                            shape = RoundedCornerShape(16.dp)
+                        ) {
+                            Text(stringResource(R.string.download_game_addon_fusion_enable_smart))
+                        }
+                    }
 
                     if (fusionMode == FusionMode.CONNECTOR) {
                         OutlinedButton(
@@ -965,7 +1017,7 @@ private fun FusionSection(
                             Text(stringResource(R.string.download_game_addon_fusion_disable))
                         }
                     } else {
-                        Button(
+                        OutlinedButton(
                             onClick = { onSelectMode(FusionMode.CONNECTOR) },
                             enabled = connReady,
                             shape = RoundedCornerShape(16.dp)
@@ -1002,6 +1054,11 @@ private fun FusionSection(
                 }
 
                 FusionStatusSummary(
+                    title = "全版本智能融合",
+                    bundle = smartBundle,
+                    active = fusionMode == FusionMode.SMART
+                )
+                FusionStatusSummary(
                     title = "Sinytra Connector",
                     bundle = connectorBundle,
                     active = fusionMode == FusionMode.CONNECTOR
@@ -1029,9 +1086,13 @@ private fun FusionStatusSummary(
                 R.string.download_game_addon_fusion_base,
                 bundle.baseLoader?.displayName ?: ""
             )
-            val mods = bundle.mods.joinToString(" + ") { "${it.displayName} ${it.modVersion.displayName}" }
+            val modsText = if (bundle.mods.isEmpty()) {
+                "启动前自动换端"
+            } else {
+                bundle.mods.joinToString(" + ") { "${it.displayName} ${it.modVersion.displayName}" }
+            }
             val prefix = if (active) "✓ " else ""
-            "$prefix$title（$base）：$mods"
+            "$prefix$title（$base）：$modsText"
         }
         bundle.error != null -> "$title：" + stringResource(R.string.download_game_addon_fusion_error, bundle.error)
         else -> "$title：${bundle.note ?: stringResource(R.string.download_game_addon_fusion_unavailable)}"

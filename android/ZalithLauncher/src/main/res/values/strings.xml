@@ -3257,11 +3257,12 @@
     <string name="download_game_addon_derived_fabric">Legacy Fabric and Babric (old-version Fabric branches): choose them in the Fabric section above.</string>
     <string name="download_game_addon_derived_quilt">Quilt (Fabric-compatible branch): fully supported above.</string>
     <string name="download_game_addon_fusion">3-in-1 Fusion</string>
-    <string name="download_game_addon_fusion_title">3-in-1 Fusion (Fabric + Forge + NeoForge)</string>
-    <string name="download_game_addon_fusion_desc">Installs real compatibility layers into one instance automatically. 1.20.1 uses Forge + Sinytra Connector (Forge + Fabric + early Forge-compatible NeoForge); 1.21+ uses NeoForge + Sinytra Connector (NeoForge + Fabric).</string>
+    <string name="download_game_addon_fusion_title">3-in-1 Fusion (All Modern 1.20.1+)</string>
+    <string name="download_game_addon_fusion_desc">Works across all modern versions (1.20.1 ~ 26.x+): uses native Sinytra Connector / FFAPI+Launchpad when available, and automatically converts mismatched mods via Modrinth SHA-1 before launch (backups saved to mods/.fusion_backup/). Hidden on older versions (&lt; 1.20.1).</string>
     <string name="download_game_addon_fusion_loading">Probing available fusion bundles from Modrinth…</string>
-    <string name="download_game_addon_fusion_enable_connector">Enable Connector (Recommended)</string>
-    <string name="download_game_addon_fusion_enable_kilt">Enable Kilt (Reverse)</string>
+    <string name="download_game_addon_fusion_enable_smart">Enable Smart Fusion (Recommended)</string>
+    <string name="download_game_addon_fusion_enable_connector">Connector Native</string>
+    <string name="download_game_addon_fusion_enable_kilt">Kilt Reverse</string>
     <string name="download_game_addon_fusion_disable">Disable Fusion</string>
     <string name="download_game_addon_fusion_enabled_connector">Sinytra Connector fusion enabled</string>
     <string name="download_game_addon_fusion_enabled_kilt">Kilt reverse fusion enabled</string>

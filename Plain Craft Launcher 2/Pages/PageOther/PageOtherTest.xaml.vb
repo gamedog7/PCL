@@ -759,6 +759,43 @@ Public Class PageOtherTest
         Hint(GetRandomMascotLine(), HintType.Blue, False)
     End Sub
 
+    '=== 三合一智能换端（fork.21）===
+    Private FusionConvertRunning As Boolean = False
+    Private Sub BtnFusionConvert_Click(sender As Object, e As MouseButtonEventArgs) Handles BtnFusionConvert.Click
+        If FusionConvertRunning Then Return
+        Dim Instance As McInstance = McInstanceSelected
+        If Instance Is Nothing Then
+            Hint("请先在主页选择一个版本", HintType.Blue)
+            Return
+        End If
+        FusionConvertRunning = True
+        BtnFusionConvert.IsEnabled = False
+        LabFusionConvert.Text = "正在扫描 mods\ 并反查 Modrinth……"
+        RunInNewThread(Sub()
+                           Dim Report = ModFusion.AutoConvertInstanceMods(Instance,
+                               Sub(Msg) RunInUi(Sub() LabFusionConvert.Text = Msg))
+                           RunInUi(Sub()
+                                       FusionConvertRunning = False
+                                       BtnFusionConvert.IsEnabled = True
+                                       LabFusionConvert.Text = Report.ShortSummary()
+                                       Dim Detail = String.Join(vbCrLf, Report.Details.Take(25))
+                                       If Report.Details.Count > 25 Then Detail += vbCrLf & $"……共 {Report.Details.Count} 条"
+                                       If Report.Converted > 0 OrElse Report.DependenciesAdded > 0 Then
+                                           Hint($"智能换端完成：{Report.ShortSummary()}", HintType.Green)
+                                       Else
+                                           Hint($"智能换端检查完成：{Report.ShortSummary()}", HintType.Blue)
+                                       End If
+                                       If Report.Details.Any Then
+                                           MyMsgBox(Report.ShortSummary() & vbCrLf & vbCrLf & Detail, "三合一智能换端报告")
+                                       End If
+                                   End Sub)
+                       End Sub, "Toolbox Fusion Convert")
+    End Sub
+
+    Private Sub BtnOpenFusionBackup_Click(sender As Object, e As MouseButtonEventArgs) Handles BtnOpenFusionBackup.Click
+        OpenInstanceDir("mods\.fusion_backup\", "换端备份")
+    End Sub
+
 #End Region
 
 End Class

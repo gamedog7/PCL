@@ -2,8 +2,8 @@
 
 基于 [Meloong-Git/PCL](https://github.com/Meloong-Git/PCL) 2.99.1.1 的第三方修改版：把官方陆续下线的功能接回来，换成学院蓝 + 看板娘的界面，并把下载和启动都提速。安卓版用 [Zalith Launcher 2](https://github.com/ZalithLauncher/ZalithLauncher2) 作启动内核，源码同样在本仓库里。
 
-- 最新版本：**[2.99.1.1-fork.20](https://github.com/gamedog7/PCL/releases/tag/2.99.1.1-fork.20)**（正式版，Windows exe + 安卓五个 ABI，三合一模组融合）
-- 上一正式版：**[2.99.1.1-fork.19](https://github.com/gamedog7/PCL/releases/tag/2.99.1.1-fork.19)**（绝对顺滑 + 大圆角）
+- 最新版本：**[2.99.1.1-fork.21](https://github.com/gamedog7/PCL/releases/tag/2.99.1.1-fork.21)**（正式版，Windows exe + 安卓五个 ABI，全高版本智能融合 1.20.1 ~ 26.4.1+）
+- 上一正式版：**[2.99.1.1-fork.20](https://github.com/gamedog7/PCL/releases/tag/2.99.1.1-fork.20)**（三合一模组融合）、**[2.99.1.1-fork.19](https://github.com/gamedog7/PCL/releases/tag/2.99.1.1-fork.19)**（绝对顺滑 + 大圆角）
 - 上一预发布：**[2.99.1.1-fork.18-beta](https://github.com/gamedog7/PCL/releases/tag/2.99.1.1-fork.18-beta)**（安卓界面百分百还原蔚蓝档案风）
 - 更早正式版：**[2.99.1.1-fork.17](https://github.com/gamedog7/PCL/releases/tag/2.99.1.1-fork.17)**（十全十美）、**[2.99.1.1-fork.16](https://github.com/gamedog7/PCL/releases/tag/2.99.1.1-fork.16)**（修复设置页崩溃）
 - 历史版本：**[2.99.1.1-fork.15](https://github.com/gamedog7/PCL/releases/tag/2.99.1.1-fork.15)**（有设置页崩溃，别用）、**[2.99.1.1-fork.14-beta](https://github.com/gamedog7/PCL/releases/tag/2.99.1.1-fork.14-beta)**、**[2.99.1.1-fork.13-beta](https://github.com/gamedog7/PCL/releases/tag/2.99.1.1-fork.13-beta)**、**[2.99.1.1-fork.12](https://github.com/gamedog7/PCL/releases/tag/2.99.1.1-fork.12)**
@@ -138,29 +138,27 @@ android/                  安卓版源码（Kotlin + Compose + Zalith 启动内�
 | 启动预热 | `MainActivity.onCreate` 后台按「当前壁纸 → 看板娘 → 其余五张壁纸」顺序预热，进主页、切壁纸、自动轮播均不再解码 |
 | 全局大圆角 | 全局 Material `Shapes`：中 20dp / 大 26dp / 超大 32dp；主页卡片与按钮 10dp → 22dp；学园横幅 8dp → 20dp；顶部渐变栏底部 20dp 圆角；设置项外 32dp / 内 12dp 且组内间距 6dp |
 
-### 12. 三合一模组融合（Fabric + Forge + NeoForge，fork.20 正式版）
+### 12. 全高版本智能融合（1.20.1 ~ 26.4.1+ 全覆盖，跳过低版本，fork.20 → fork.21）
 
-下载选择栏新增「三合一融合」入口（Windows 在版本选择页顶部 `三合一融合` 卡片，安卓在筛选栏 `三合一融合` 芯片）：
+下载选择栏新增「三合一融合」入口（Windows 版本选择页顶部 `三合一融合` 卡片，安卓筛选栏 `三合一融合` 芯片；低版本 `< 1.20.1` 自动隐藏）。`fork.21` 升级为三层全高版本架构：
 
-| 方案 | 底座与组件 | 实际兼容范围 |
+| 层级 | 覆盖版本 | 实际行为 |
 | --- | --- | --- |
-| **Sinytra Connector（推荐）** | MC `1.20.1`：Forge + Connector + Forgified Fabric API + Connector Extras | 同时加载 **Forge + Fabric** 及早期兼容 Forge 的 NeoForge 模组 |
-| **Sinytra Connector（推荐）** | MC `1.21` / `1.21.1` / `26.1.2` / `26.2`（动态探测）：NeoForge + Connector + FFAPI + Extras（+ `Launchpad` 等必选依赖） | 同时加载 **NeoForge + Fabric** 模组（`1.20.2+` 的 NeoForge 与新版 Forge API 已分家，暂无稳定 Forge→NeoForge 桥接层） |
-| **Kilt 反向融合** | MC `1.20.1` / `1.21.1`（动态探测）：Fabric + Fabric API + Fabric Language Kotlin + Kilt | 在 Fabric 底座上加载部分 Forge / NeoForge 模组（实验性） |
-
-所有组件均从 Modrinth API（走 MCIM 镜像兜底）动态解析最新版本及必选依赖并带 SHA-1 校验，点击开始下载后自动放入 `mods/`。
+| **L1 原生双端融合** | `1.20.1`（Forge）、`1.21` / `1.21.1` / `26.1.2` / `26.2`（NeoForge）及后续官方新版 | 自动配齐 `Sinytra Connector` + `Forgified Fabric API` + `Connector Extras`（+ 26.x 必选 `Launchpad`）；反向支持 `Kilt`（`1.20.1` / `1.21.1`） |
+| **L2 基础桥接层** | `26.1` / `26.1.1` 等已有 FFAPI / Launchpad 的无混淆版本 | 自动配齐 `NeoForge` + `Forgified Fabric API` + `Launchpad`，并启用自动换端 |
+| **L3 智能换端器** | **全部 `1.20.1 ~ 26.4.1+`（含 `1.20.2~1.20.6`、`1.21.2~1.21.11`、`26.3`、`26.4`、`26.4.1`）** | 启动前（启用 `pcl_fusion.json` 的实例）或百宝箱「一键智能换端」自动扫描 `mods/`，识别每个 jar 的加载器清单，通过 Modrinth SHA-1 批量反查，把异端模组替换为当前底座原生版并补齐必选依赖；原文件安全备份到 `mods/.fusion_backup/` |
 
 ## 下载
 
-最新正式版：**[2.99.1.1-fork.20](https://github.com/gamedog7/PCL/releases/tag/2.99.1.1-fork.20)** · [整页 Releases](https://github.com/gamedog7/PCL/releases)
+最新正式版：**[2.99.1.1-fork.21](https://github.com/gamedog7/PCL/releases/tag/2.99.1.1-fork.21)** · [整页 Releases](https://github.com/gamedog7/PCL/releases)
 
 | 平台 | 文件 |
 | --- | --- |
-| Windows | `PCL-2.99.1.1-fork.20.exe`，双击即用，免安装 |
-| 安卓（通用，全 ABI） | `PCL-2.99.1.1-fork.20-android.apk` |
-| 安卓 arm64 | `PCL-2.99.1.1-fork.20-android-arm64-v8a.apk`，体积小一半 |
-| 安卓 armeabi-v7a | `PCL-2.99.1.1-fork.20-android-armeabi-v7a.apk` |
-| 安卓 x86 / x86_64 | `PCL-2.99.1.1-fork.20-android-x86.apk` / `-x86_64.apk` |
+| Windows | `PCL-2.99.1.1-fork.21.exe`，双击即用，免安装 |
+| 安卓（通用，全 ABI） | `PCL-2.99.1.1-fork.21-android.apk` |
+| 安卓 arm64 | `PCL-2.99.1.1-fork.21-android-arm64-v8a.apk`，体积小一半 |
+| 安卓 armeabi-v7a | `PCL-2.99.1.1-fork.21-android-armeabi-v7a.apk` |
+| 安卓 x86 / x86_64 | `PCL-2.99.1.1-fork.21-android-x86.apk` / `-x86_64.apk` |
 
 Windows 和安卓都在本仓库同一个 Releases 页面里，安卓包的编译与上传由工作流自动完成。
 
