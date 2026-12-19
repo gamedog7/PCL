@@ -558,6 +558,15 @@ class GameInstaller(
                 modVer = apiVersion.displayName
             )
         }
+
+        // 三合一融合组件（Sinytra Connector / Forgified Fabric API / Connector Extras / Launchpad / Kilt 等）
+        info.extraMods.forEach { (displayName, modVersion) ->
+            addMod(
+                mod = modVersion,
+                modName = displayName,
+                modVer = modVersion.displayName
+            )
+        }
     }
 
     fun cancelInstall(

@@ -1725,6 +1725,10 @@ Retry:
         ''' 是否为中间产物。
         ''' </summary>
         Public IsIntermediateOutput As Boolean = False
+        ''' <summary>
+        ''' 额外自动下载进 mods/ 的融合组件（如 Sinytra Connector、Forgified Fabric API、Kilt 等）。
+        ''' </summary>
+        Public ExtraMods As List(Of NetFile) = Nothing
     End Class
 
     ''' <summary>
@@ -1792,6 +1796,20 @@ Retry:
             ManagedFileSources.Add("OptiFabric", DownloadFile.LocalPath)
             LoaderList.Add(New LoaderDownload("下载 OptiFabric", New List(Of NetFile) From {DownloadFile}) With {
                 .ProgressWeight = 3, .Show = True, .Block = False})
+        End If
+        '三合一融合组件（Sinytra Connector / Forgified Fabric API / Connector Extras / Kilt 等）
+        If Request.ExtraMods IsNot Nothing AndAlso Request.ExtraMods.Any Then
+            For Each ExtraMod In Request.ExtraMods
+                If ExtraMod Is Nothing OrElse ExtraMod.Sources Is Nothing OrElse Not ExtraMod.Sources.Any Then Continue For
+                Dim ModFileName = Path.GetFileName(ExtraMod.LocalPath)
+                Dim TargetPath = Path.Combine(ModsTempFolder, ModFileName)
+                Dim LocalCopy As New NetFile(ExtraMod.Sources.Select(Function(s) s.Url).ToList(), TargetPath, ExtraMod.Check, SimulateBrowserHeaders:=True)
+                If Not ManagedFileSources.ContainsKey("Fusion_" & ModFileName) Then
+                    ManagedFileSources.Add("Fusion_" & ModFileName, LocalCopy.LocalPath)
+                End If
+                LoaderList.Add(New LoaderDownload("下载融合组件 " & ModFileName, New List(Of NetFile) From {LocalCopy}) With {
+                    .ProgressWeight = 3, .Show = True, .Block = False})
+            Next
         End If
         '原版
         Dim ClientLoader = New LoaderCombo(Of String)("下载原版 " & Request.Components.MinecraftVersion,

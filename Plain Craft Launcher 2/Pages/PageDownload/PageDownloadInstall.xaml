@@ -104,6 +104,17 @@
                             </Grid>
                             <local:MyIconButton x:Name="BtnMinecraftRestore" Style="{StaticResource ModifyRestoreButton}" Theme="Black" LogoScale="0.55" Logo="{StaticResource ModifyRestoreLogo}" />
                         </local:MyCard>
+                        <local:MyCard Title="三合一融合（Fabric + Forge + NeoForge）" Margin="0,12,0,0" x:Name="CardFusion" IsSwapped="False" CanSwap="True" SwapLogoRight="True">
+                            <StackPanel Margin="20,40,18,15" VerticalAlignment="Top">
+                                <WrapPanel Margin="0,0,0,8">
+                                    <local:MyButton x:Name="BtnFusionNone" Text="单加载器" Height="30" Padding="12,0" Margin="0,0,8,6" ColorType="Highlight" />
+                                    <local:MyButton x:Name="BtnFusionConnector" Text="Connector 融合（推荐）" Height="30" Padding="12,0" Margin="0,0,8,6" />
+                                    <local:MyButton x:Name="BtnFusionKilt" Text="Kilt 反向融合" Height="30" Padding="12,0" Margin="0,0,0,6" />
+                                </WrapPanel>
+                                <TextBlock x:Name="LabFusionStatus" TextWrapping="Wrap" FontSize="12.5" Foreground="{DynamicResource ColorBrushGray1}" Text="正在探测当前版本可用的融合组件……" />
+                                <TextBlock x:Name="LabFusionNote" TextWrapping="Wrap" FontSize="12" Margin="0,5,0,0" Foreground="{DynamicResource ColorBrushGray3}" Text="1.20.1：Forge + Sinytra Connector 可同时加载 Forge、Fabric 与早期兼容 Forge 的 NeoForge 模组；1.21+：NeoForge + Sinytra Connector 可同时加载 NeoForge 与 Fabric 模组。" />
+                            </StackPanel>
+                        </local:MyCard>
                         <local:MyCard Title="Forge" Height="40" Margin="0,12,0,0" x:Name="CardForge" IsSwapped="True" CanSwap="True" SwapLogoRight="True">
                         <StackPanel Margin="20,40,18,15" VerticalAlignment="Top" Name="PanForge" />
                         <Grid x:Name="PanForgeInfo" Height="18" Margin="132,11,15,0" VerticalAlignment="Top" Tag="True">

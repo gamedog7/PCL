@@ -2,7 +2,8 @@
 
 基于 [Meloong-Git/PCL](https://github.com/Meloong-Git/PCL) 2.99.1.1 的第三方修改版：把官方陆续下线的功能接回来，换成学院蓝 + 看板娘的界面，并把下载和启动都提速。安卓版用 [Zalith Launcher 2](https://github.com/ZalithLauncher/ZalithLauncher2) 作启动内核，源码同样在本仓库里。
 
-- 最新版本：**[2.99.1.1-fork.19](https://github.com/gamedog7/PCL/releases/tag/2.99.1.1-fork.19)**（正式版，Windows exe + 安卓五个 ABI，绝对顺滑 + 大圆角）
+- 最新版本：**[2.99.1.1-fork.20](https://github.com/gamedog7/PCL/releases/tag/2.99.1.1-fork.20)**（正式版，Windows exe + 安卓五个 ABI，三合一模组融合）
+- 上一正式版：**[2.99.1.1-fork.19](https://github.com/gamedog7/PCL/releases/tag/2.99.1.1-fork.19)**（绝对顺滑 + 大圆角）
 - 上一预发布：**[2.99.1.1-fork.18-beta](https://github.com/gamedog7/PCL/releases/tag/2.99.1.1-fork.18-beta)**（安卓界面百分百还原蔚蓝档案风）
 - 更早正式版：**[2.99.1.1-fork.17](https://github.com/gamedog7/PCL/releases/tag/2.99.1.1-fork.17)**（十全十美）、**[2.99.1.1-fork.16](https://github.com/gamedog7/PCL/releases/tag/2.99.1.1-fork.16)**（修复设置页崩溃）
 - 历史版本：**[2.99.1.1-fork.15](https://github.com/gamedog7/PCL/releases/tag/2.99.1.1-fork.15)**（有设置页崩溃，别用）、**[2.99.1.1-fork.14-beta](https://github.com/gamedog7/PCL/releases/tag/2.99.1.1-fork.14-beta)**、**[2.99.1.1-fork.13-beta](https://github.com/gamedog7/PCL/releases/tag/2.99.1.1-fork.13-beta)**、**[2.99.1.1-fork.12](https://github.com/gamedog7/PCL/releases/tag/2.99.1.1-fork.12)**
@@ -137,17 +138,29 @@ android/                  安卓版源码（Kotlin + Compose + Zalith 启动内�
 | 启动预热 | `MainActivity.onCreate` 后台按「当前壁纸 → 看板娘 → 其余五张壁纸」顺序预热，进主页、切壁纸、自动轮播均不再解码 |
 | 全局大圆角 | 全局 Material `Shapes`：中 20dp / 大 26dp / 超大 32dp；主页卡片与按钮 10dp → 22dp；学园横幅 8dp → 20dp；顶部渐变栏底部 20dp 圆角；设置项外 32dp / 内 12dp 且组内间距 6dp |
 
+### 12. 三合一模组融合（Fabric + Forge + NeoForge，fork.20 正式版）
+
+下载选择栏新增「三合一融合」入口（Windows 在版本选择页顶部 `三合一融合` 卡片，安卓在筛选栏 `三合一融合` 芯片）：
+
+| 方案 | 底座与组件 | 实际兼容范围 |
+| --- | --- | --- |
+| **Sinytra Connector（推荐）** | MC `1.20.1`：Forge + Connector + Forgified Fabric API + Connector Extras | 同时加载 **Forge + Fabric** 及早期兼容 Forge 的 NeoForge 模组 |
+| **Sinytra Connector（推荐）** | MC `1.21` / `1.21.1` / `26.1.2` / `26.2`（动态探测）：NeoForge + Connector + FFAPI + Extras（+ `Launchpad` 等必选依赖） | 同时加载 **NeoForge + Fabric** 模组（`1.20.2+` 的 NeoForge 与新版 Forge API 已分家，暂无稳定 Forge→NeoForge 桥接层） |
+| **Kilt 反向融合** | MC `1.20.1` / `1.21.1`（动态探测）：Fabric + Fabric API + Fabric Language Kotlin + Kilt | 在 Fabric 底座上加载部分 Forge / NeoForge 模组（实验性） |
+
+所有组件均从 Modrinth API（走 MCIM 镜像兜底）动态解析最新版本及必选依赖并带 SHA-1 校验，点击开始下载后自动放入 `mods/`。
+
 ## 下载
 
-最新正式版：**[2.99.1.1-fork.19](https://github.com/gamedog7/PCL/releases/tag/2.99.1.1-fork.19)** · [整页 Releases](https://github.com/gamedog7/PCL/releases)
+最新正式版：**[2.99.1.1-fork.20](https://github.com/gamedog7/PCL/releases/tag/2.99.1.1-fork.20)** · [整页 Releases](https://github.com/gamedog7/PCL/releases)
 
 | 平台 | 文件 |
 | --- | --- |
-| Windows | `PCL-2.99.1.1-fork.19.exe`，双击即用，免安装 |
-| 安卓（通用，全 ABI） | `PCL-2.99.1.1-fork.19-android.apk` |
-| 安卓 arm64 | `PCL-2.99.1.1-fork.19-android-arm64-v8a.apk`，体积小一半 |
-| 安卓 armeabi-v7a | `PCL-2.99.1.1-fork.19-android-armeabi-v7a.apk` |
-| 安卓 x86 / x86_64 | `PCL-2.99.1.1-fork.19-android-x86.apk` / `-x86_64.apk` |
+| Windows | `PCL-2.99.1.1-fork.20.exe`，双击即用，免安装 |
+| 安卓（通用，全 ABI） | `PCL-2.99.1.1-fork.20-android.apk` |
+| 安卓 arm64 | `PCL-2.99.1.1-fork.20-android-arm64-v8a.apk`，体积小一半 |
+| 安卓 armeabi-v7a | `PCL-2.99.1.1-fork.20-android-armeabi-v7a.apk` |
+| 安卓 x86 / x86_64 | `PCL-2.99.1.1-fork.20-android-x86.apk` / `-x86_64.apk` |
 
 Windows 和安卓都在本仓库同一个 Releases 页面里，安卓包的编译与上传由工作流自动完成。
 

@@ -32,10 +32,14 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -50,6 +54,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.ViewModel
@@ -66,6 +71,11 @@ import com.movtery.zalithlauncher.game.addons.modloader.fabriclike.quilt.QuiltVe
 import com.movtery.zalithlauncher.game.addons.modloader.forgelike.forge.ForgeVersion
 import com.movtery.zalithlauncher.game.addons.modloader.forgelike.forge.ForgeVersions
 import com.movtery.zalithlauncher.game.addons.modloader.forgelike.neoforge.NeoForgeVersions
+import com.movtery.zalithlauncher.game.addons.modloader.fusion.FABRIC_API_PROJECT_ID
+import com.movtery.zalithlauncher.game.addons.modloader.fusion.FusionBundle
+import com.movtery.zalithlauncher.game.addons.modloader.fusion.FusionLoaderManager
+import com.movtery.zalithlauncher.game.addons.modloader.fusion.FusionMode
+import com.movtery.zalithlauncher.game.addons.modloader.modlike.ModVersion
 import com.movtery.zalithlauncher.game.addons.modloader.optifine.OptiFineVersion
 import com.movtery.zalithlauncher.game.addons.modloader.optifine.OptiFineVersions
 import com.movtery.zalithlauncher.game.download.game.GameDownloadInfo
@@ -98,8 +108,108 @@ private class AddonsViewModel(
     var refreshIcon by mutableStateOf(false)
         private set
 
+    var fusionMode by mutableStateOf(FusionMode.NONE)
+        private set
+    var fusionLoading by mutableStateOf(true)
+        private set
+    var connectorBundle by mutableStateOf<FusionBundle?>(null)
+        private set
+    var kiltBundle by mutableStateOf<FusionBundle?>(null)
+        private set
+    private var pendingFusionBase: ModLoader? = null
+
     fun refreshIcon() {
         refreshIcon = !refreshIcon
+    }
+
+    fun reloadFusion() {
+        fusionLoading = true
+        viewModelScope.launch {
+            val conn = FusionLoaderManager.fetchConnectorBundle(gameVersion)
+            val kilt = FusionLoaderManager.fetchKiltBundle(gameVersion)
+            connectorBundle = conn
+            kiltBundle = kilt
+            fusionLoading = false
+        }
+    }
+
+    fun applyFusionMode(mode: FusionMode) {
+        if (mode == FusionMode.NONE) {
+            fusionMode = FusionMode.NONE
+            pendingFusionBase = null
+            return
+        }
+        val bundle = when (mode) {
+            FusionMode.CONNECTOR -> connectorBundle
+            FusionMode.KILT -> kiltBundle
+            FusionMode.NONE -> null
+        } ?: return
+        if (!bundle.supported || bundle.baseLoader == null) return
+
+        // 清除互斥加载器
+        currentAddon.optifineVersion.value = null
+        currentAddon.forgeVersion.value = null
+        currentAddon.neoforgeVersion.value = null
+        currentAddon.fabricVersion.value = null
+        currentAddon.fabricAPIVersion.value = null
+        currentAddon.legacyFabricVersion.value = null
+        currentAddon.legacyFabricAPIVersion.value = null
+        currentAddon.quiltVersion.value = null
+        currentAddon.quiltAPIVersion.value = null
+
+        fusionMode = mode
+        pendingFusionBase = bundle.baseLoader
+        tryAutoSelectFusionBase()
+        refreshIcon()
+    }
+
+    fun tryAutoSelectFusionBase() {
+        val target = pendingFusionBase ?: return
+        when (target) {
+            ModLoader.FORGE -> {
+                val first = addonList.forgeList?.firstOrNull() ?: return
+                currentAddon.forgeVersion.value = first
+                currentAddon.updateIncompatibleState(ModLoader.FORGE, addonList)
+                pendingFusionBase = null
+                refreshIcon()
+            }
+            ModLoader.NEOFORGE -> {
+                val first = addonList.neoforgeList?.firstOrNull() ?: return
+                currentAddon.neoforgeVersion.value = first
+                currentAddon.updateIncompatibleState(ModLoader.NEOFORGE, addonList)
+                pendingFusionBase = null
+                refreshIcon()
+            }
+            ModLoader.FABRIC -> {
+                val first = addonList.fabricList?.firstOrNull() ?: return
+                currentAddon.fabricVersion.value = first
+                currentAddon.fabricAPIVersion.value = addonList.fabricAPIList?.firstOrNull()
+                currentAddon.updateIncompatibleState(ModLoader.FABRIC, addonList)
+                pendingFusionBase = null
+                refreshIcon()
+            }
+            else -> pendingFusionBase = null
+        }
+    }
+
+    fun buildExtraMods(): List<Pair<String, ModVersion>> {
+        val bundle = when (fusionMode) {
+            FusionMode.CONNECTOR -> connectorBundle
+            FusionMode.KILT -> kiltBundle
+            FusionMode.NONE -> null
+        } ?: return emptyList()
+        if (!bundle.supported) return emptyList()
+        return bundle.mods.mapNotNull { entry ->
+            // Kilt 模式若已自动选了 Fabric API，避免重复下载两份
+            if (fusionMode == FusionMode.KILT &&
+                currentAddon.fabricAPIVersion.value != null &&
+                entry.projectId == FABRIC_API_PROJECT_ID
+            ) {
+                null
+            } else {
+                entry.displayName to entry.modVersion
+            }
+        }
     }
 
     fun reloadOptiFine() = launchAddonReload(
@@ -111,19 +221,28 @@ private class AddonsViewModel(
     fun reloadForge() = launchAddonReload(
         { currentAddon.forgeState = it },
         { ForgeVersions.fetchForgeList(gameVersion) },
-        { addonList.forgeList = it }
+        {
+            addonList.forgeList = it
+            tryAutoSelectFusionBase()
+        }
     )
 
     fun reloadNeoForge() = launchAddonReload(
         { currentAddon.neoforgeState = it },
         { NeoForgeVersions.fetchNeoForgeList(gameVersion = gameVersion) },
-        { addonList.neoforgeList = it }
+        {
+            addonList.neoforgeList = it
+            tryAutoSelectFusionBase()
+        }
     )
 
     fun reloadFabric() = launchAddonReload(
         { currentAddon.fabricState = it },
         { FabricVersions.fetchFabricLoaderList(gameVersion) },
-        { addonList.fabricList = it }
+        {
+            addonList.fabricList = it
+            tryAutoSelectFusionBase()
+        }
     )
 
     fun reloadFabricAPI() = launchAddonReload(
@@ -188,6 +307,7 @@ private class AddonsViewModel(
     }
 
     init {
+        reloadFusion()
         reloadOptiFine()
         reloadForge()
         if (loaderSupports.isNeoForgeSupports) {
@@ -278,7 +398,8 @@ fun DownloadGameWithAddonScreen(
                             quilt = viewModel.currentAddon.quiltVersion.value
                                 .takeIf { loaderSupports.isQuiltSupports },
                             quiltAPI = viewModel.currentAddon.quiltAPIVersion.value
-                                .takeIf { loaderSupports.isQuiltSupports }
+                                .takeIf { loaderSupports.isQuiltSupports },
+                            extraMods = viewModel.buildExtraMods()
                         )
                     )
                 }
@@ -305,6 +426,11 @@ fun DownloadGameWithAddonScreen(
                             selected = loaderFilter == 0,
                             onClick = { loaderFilter = 0 },
                             label = { Text(stringResource(R.string.download_game_addon_quad)) }
+                        )
+                        CheckChip(
+                            selected = loaderFilter == 6,
+                            onClick = { loaderFilter = 6 },
+                            label = { Text(stringResource(R.string.download_game_addon_fusion)) }
                         )
                         CheckChip(
                             selected = loaderFilter == 1,
@@ -341,6 +467,23 @@ fun DownloadGameWithAddonScreen(
                 }
 
                 Spacer(Modifier)
+
+                if (loaderFilter == 0 || loaderFilter == 6) {
+                    AnimatedItem { ctx ->
+                        FusionSection(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .animated(ctx)
+                                .padding(bottom = 10.dp),
+                            fusionMode = viewModel.fusionMode,
+                            fusionLoading = viewModel.fusionLoading,
+                            connectorBundle = viewModel.connectorBundle,
+                            kiltBundle = viewModel.kiltBundle,
+                            onSelectMode = { viewModel.applyFusionMode(it) },
+                            onRetry = { viewModel.reloadFusion() }
+                        )
+                    }
+                }
 
                 if (loaderFilter == 0 || loaderFilter == 1) {
                 AnimatedItem { ctx ->
@@ -762,5 +905,147 @@ private fun AutoChangeVersionName(
         }
 
         changeValue("$gameVersion $modloaderValue")
+    }
+}
+
+@Composable
+private fun FusionSection(
+    modifier: Modifier = Modifier,
+    fusionMode: FusionMode,
+    fusionLoading: Boolean,
+    connectorBundle: FusionBundle?,
+    kiltBundle: FusionBundle?,
+    onSelectMode: (FusionMode) -> Unit,
+    onRetry: () -> Unit
+) {
+    Surface(
+        modifier = modifier,
+        shape = RoundedCornerShape(22.dp),
+        color = cardColor().copy(alpha = 0.94f),
+        contentColor = onCardColor()
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 14.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Text(
+                text = stringResource(R.string.download_game_addon_fusion_title),
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.Bold
+            )
+            Text(
+                text = stringResource(R.string.download_game_addon_fusion_desc),
+                style = MaterialTheme.typography.bodySmall,
+                color = onCardColor().copy(alpha = 0.78f)
+            )
+
+            if (fusionLoading) {
+                Text(
+                    text = stringResource(R.string.download_game_addon_fusion_loading),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.primary
+                )
+            } else {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    val connReady = connectorBundle?.supported == true
+                    val kiltReady = kiltBundle?.supported == true
+
+                    if (fusionMode == FusionMode.CONNECTOR) {
+                        OutlinedButton(
+                            onClick = { onSelectMode(FusionMode.NONE) },
+                            shape = RoundedCornerShape(16.dp)
+                        ) {
+                            Text(stringResource(R.string.download_game_addon_fusion_disable))
+                        }
+                    } else {
+                        Button(
+                            onClick = { onSelectMode(FusionMode.CONNECTOR) },
+                            enabled = connReady,
+                            shape = RoundedCornerShape(16.dp)
+                        ) {
+                            Text(stringResource(R.string.download_game_addon_fusion_enable_connector))
+                        }
+                    }
+
+                    if (fusionMode == FusionMode.KILT) {
+                        OutlinedButton(
+                            onClick = { onSelectMode(FusionMode.NONE) },
+                            shape = RoundedCornerShape(16.dp)
+                        ) {
+                            Text(stringResource(R.string.download_game_addon_fusion_disable))
+                        }
+                    } else {
+                        OutlinedButton(
+                            onClick = { onSelectMode(FusionMode.KILT) },
+                            enabled = kiltReady,
+                            shape = RoundedCornerShape(16.dp)
+                        ) {
+                            Text(stringResource(R.string.download_game_addon_fusion_enable_kilt))
+                        }
+                    }
+
+                    if (connectorBundle?.error != null || kiltBundle?.error != null) {
+                        OutlinedButton(
+                            onClick = onRetry,
+                            shape = RoundedCornerShape(16.dp)
+                        ) {
+                            Text(stringResource(R.string.download_game_addon_fusion_retry))
+                        }
+                    }
+                }
+
+                FusionStatusSummary(
+                    title = "Sinytra Connector",
+                    bundle = connectorBundle,
+                    active = fusionMode == FusionMode.CONNECTOR
+                )
+                FusionStatusSummary(
+                    title = "Kilt",
+                    bundle = kiltBundle,
+                    active = fusionMode == FusionMode.KILT
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun FusionStatusSummary(
+    title: String,
+    bundle: FusionBundle?,
+    active: Boolean
+) {
+    if (bundle == null) return
+    val text = when {
+        bundle.supported -> {
+            val base = stringResource(
+                R.string.download_game_addon_fusion_base,
+                bundle.baseLoader?.displayName ?: ""
+            )
+            val mods = bundle.mods.joinToString(" + ") { "${it.displayName} ${it.modVersion.displayName}" }
+            val prefix = if (active) "✓ " else ""
+            "$prefix$title（$base）：$mods"
+        }
+        bundle.error != null -> "$title：" + stringResource(R.string.download_game_addon_fusion_error, bundle.error)
+        else -> "$title：${bundle.note ?: stringResource(R.string.download_game_addon_fusion_unavailable)}"
+    }
+    Text(
+        text = text,
+        style = MaterialTheme.typography.bodySmall,
+        color = if (active) MaterialTheme.colorScheme.primary else onCardColor().copy(alpha = 0.72f)
+    )
+    if (active && !bundle.note.isNullOrBlank()) {
+        Text(
+            text = bundle.note,
+            style = MaterialTheme.typography.labelSmall,
+            color = onCardColor().copy(alpha = 0.75f)
+        )
     }
 }

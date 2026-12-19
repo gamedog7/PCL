@@ -40,4 +40,5 @@ data class GameDownloadInfo(
     val legacyFabricAPI: ModVersion? = null,
     val quilt: QuiltVersion? = null,
     val quiltAPI: ModVersion? = null,
+    val extraMods: List<Pair<String, ModVersion>> = emptyList(),
 )
