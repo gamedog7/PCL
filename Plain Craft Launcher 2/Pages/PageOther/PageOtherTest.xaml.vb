@@ -222,11 +222,12 @@ Public Class PageOtherTest
     ''' </summary>
     Public Shared Function GetJrrpScore() As Integer
         Dim Seed As String = Date.Now.ToString("yyyyMMdd") & "|" & Environment.MachineName
-        Dim Hash As Integer = 17
+        'VB.NET 默认开启整数溢出检查，32 位 Integer 乘 31 会触发 System.OverflowException，改用 64 位 Long 计算
+        Dim Hash As Long = 17L
         For Each C As Char In Seed
-            Hash = (Hash * 31 + AscW(C)) And &H7FFFFFFF
+            Hash = (Hash * 31L + CLng(AscW(C))) And &H7FFFFFFFL
         Next
-        Return Hash Mod 101
+        Return CInt(Hash Mod 101L)
     End Function
 
     Public Shared Function GetJrrpComment(Score As Integer) As String

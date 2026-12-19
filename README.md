@@ -2,8 +2,8 @@
 
 基于 [Meloong-Git/PCL](https://github.com/Meloong-Git/PCL) 2.99.1.1 的第三方修改版：把官方陆续下线的功能接回来，换成学院蓝 + 看板娘的界面，并把下载和启动都提速。安卓版用 [Zalith Launcher 2](https://github.com/ZalithLauncher/ZalithLauncher2) 作启动内核，源码同样在本仓库里。
 
-- 最新版本：**[2.99.1.1-fork.21](https://github.com/gamedog7/PCL/releases/tag/2.99.1.1-fork.21)**（正式版，Windows exe + 安卓五个 ABI，全高版本智能融合 1.20.1 ~ 26.4.1+）
-- 上一正式版：**[2.99.1.1-fork.20](https://github.com/gamedog7/PCL/releases/tag/2.99.1.1-fork.20)**（三合一模组融合）、**[2.99.1.1-fork.19](https://github.com/gamedog7/PCL/releases/tag/2.99.1.1-fork.19)**（绝对顺滑 + 大圆角）
+- 最新版本：**[2.99.1.1-fork.22](https://github.com/gamedog7/PCL/releases/tag/2.99.1.1-fork.22)**（正式版，修复 ColorOS 14 应用名乱码/壁纸立绘加固 + Windows 今日人品溢出崩溃）
+- 上一正式版：**[2.99.1.1-fork.21](https://github.com/gamedog7/PCL/releases/tag/2.99.1.1-fork.21)**（全高版本智能融合 1.20.1 ~ 26.4.1+）、**[2.99.1.1-fork.20](https://github.com/gamedog7/PCL/releases/tag/2.99.1.1-fork.20)**（三合一模组融合）
 - 上一预发布：**[2.99.1.1-fork.18-beta](https://github.com/gamedog7/PCL/releases/tag/2.99.1.1-fork.18-beta)**（安卓界面百分百还原蔚蓝档案风）
 - 更早正式版：**[2.99.1.1-fork.17](https://github.com/gamedog7/PCL/releases/tag/2.99.1.1-fork.17)**（十全十美）、**[2.99.1.1-fork.16](https://github.com/gamedog7/PCL/releases/tag/2.99.1.1-fork.16)**（修复设置页崩溃）
 - 历史版本：**[2.99.1.1-fork.15](https://github.com/gamedog7/PCL/releases/tag/2.99.1.1-fork.15)**（有设置页崩溃，别用）、**[2.99.1.1-fork.14-beta](https://github.com/gamedog7/PCL/releases/tag/2.99.1.1-fork.14-beta)**、**[2.99.1.1-fork.13-beta](https://github.com/gamedog7/PCL/releases/tag/2.99.1.1-fork.13-beta)**、**[2.99.1.1-fork.12](https://github.com/gamedog7/PCL/releases/tag/2.99.1.1-fork.12)**
@@ -148,17 +148,23 @@ android/                  安卓版源码（Kotlin + Compose + Zalith 启动内�
 | **L2 基础桥接层** | `26.1` / `26.1.1` 等已有 FFAPI / Launchpad 的无混淆版本 | 自动配齐 `NeoForge` + `Forgified Fabric API` + `Launchpad`，并启用自动换端 |
 | **L3 智能换端器** | **全部 `1.20.1 ~ 26.4.1+`（含 `1.20.2~1.20.6`、`1.21.2~1.21.11`、`26.3`、`26.4`、`26.4.1`）** | 启动前（启用 `pcl_fusion.json` 的实例）或百宝箱「一键智能换端」自动扫描 `mods/`，识别每个 jar 的加载器清单，通过 Modrinth SHA-1 批量反查，把异端模组替换为当前底座原生版并补齐必选依赖；原文件安全备份到 `mods/.fusion_backup/` |
 
+### 13. 稳定性与 ColorOS 14 修复（fork.22 正式版）
+
+- **安卓应用名乱码修复**：`android/ZalithLauncher/gradle.properties` 原先直接写 UTF-8 中文 `PCL 安卓版`，Gradle 按 ISO-8859-1 解析后在 APK `AndroidManifest.xml` 中变为 `PCL å®‰å “ç‰ˆ`；现改为标准 Unicode 转义 `PCL \u5B89\u5353\u7248`，彻底恢复正常中文名
+- **安卓默认壁纸与看板娘立绘加固**：`BuiltinAssets` 增加 `openRawResource` / `decodeStream` 与 `RGB_565` 多级兜底及错误日志；`PclHomeBanner` 与 `BuiltinWallpaperBackground` 在异步解码失败时自动回退到 `painterResource`；新增 `res/raw/keep.xml` 防止 `shrinkResources` 误删；将内置壁纸遮罩透明度由 `0.52` 调整为 `0.38`，提升 ColorOS 14 等高对比/深色模式下的通透度
+- **Windows「今日人品 / 抽一签」崩溃修复**：VB.NET 默认开启整数溢出检查，原 `GetJrrpScore` 使用 32 位 `Integer` 执行 `Hash * 31` 会触发 `System.OverflowException`；现改为 64 位 `Long` 计算（`&H7FFFFFFFL` 掩码），彻底消除溢出
+
 ## 下载
 
-最新正式版：**[2.99.1.1-fork.21](https://github.com/gamedog7/PCL/releases/tag/2.99.1.1-fork.21)** · [整页 Releases](https://github.com/gamedog7/PCL/releases)
+最新正式版：**[2.99.1.1-fork.22](https://github.com/gamedog7/PCL/releases/tag/2.99.1.1-fork.22)** · [整页 Releases](https://github.com/gamedog7/PCL/releases)
 
 | 平台 | 文件 |
 | --- | --- |
-| Windows | `PCL-2.99.1.1-fork.21.exe`，双击即用，免安装 |
-| 安卓（通用，全 ABI） | `PCL-2.99.1.1-fork.21-android.apk` |
-| 安卓 arm64 | `PCL-2.99.1.1-fork.21-android-arm64-v8a.apk`，体积小一半 |
-| 安卓 armeabi-v7a | `PCL-2.99.1.1-fork.21-android-armeabi-v7a.apk` |
-| 安卓 x86 / x86_64 | `PCL-2.99.1.1-fork.21-android-x86.apk` / `-x86_64.apk` |
+| Windows | `PCL-2.99.1.1-fork.22.exe`，双击即用，免安装 |
+| 安卓（通用，全 ABI） | `PCL-2.99.1.1-fork.22-android.apk` |
+| 安卓 arm64 | `PCL-2.99.1.1-fork.22-android-arm64-v8a.apk`，体积小一半 |
+| 安卓 armeabi-v7a | `PCL-2.99.1.1-fork.22-android-armeabi-v7a.apk` |
+| 安卓 x86 / x86_64 | `PCL-2.99.1.1-fork.22-android-x86.apk` / `-x86_64.apk` |
 
 Windows 和安卓都在本仓库同一个 Releases 页面里，安卓包的编译与上传由工作流自动完成。
 

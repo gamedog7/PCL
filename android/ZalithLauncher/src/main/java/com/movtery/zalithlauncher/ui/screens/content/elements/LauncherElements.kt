@@ -665,21 +665,24 @@ private fun BuiltinWallpaperBackground(
     }
 
     val context = LocalContext.current
-    //fork.19：异步降采样解码 + 常驻缓存，绝不在组合期同步解码大图
+    //fork.19：异步降采样解码 + 常驻缓存；fork.22：失败时自动回退 painterResource，防止特定 ROM 壁纸空白
+    var loadFailed by remember(current.drawableRes) { mutableStateOf(false) }
     val bitmap by produceState<ImageBitmap?>(
         initialValue = BuiltinAssets.peek(current.drawableRes),
         key1 = current.drawableRes
     ) {
         if (value == null) {
-            value = BuiltinAssets.load(
+            val loaded = BuiltinAssets.load(
                 context = context,
                 resId = current.drawableRes,
                 maxSize = BuiltinAssets.WALLPAPER_MAX_SIZE
             )
+            value = loaded
+            loadFailed = loaded == null
         }
     }
     val fade by animateFloatAsState(
-        targetValue = if (bitmap != null) 0.92f else 0f,
+        targetValue = if (bitmap != null || loadFailed) 0.92f else 0f,
         animationSpec = tween(durationMillis = 220),
         label = "builtin_wallpaper_fade"
     )
@@ -697,9 +700,18 @@ private fun BuiltinWallpaperBackground(
                 )
             )
     ) {
-        bitmap?.let { bmp ->
+        val bmp = bitmap
+        if (bmp != null) {
             Image(
                 bitmap = bmp,
+                contentDescription = null,
+                modifier = Modifier.fillMaxSize(),
+                contentScale = ContentScale.Crop,
+                alpha = fade
+            )
+        } else if (loadFailed) {
+            Image(
+                painter = painterResource(current.drawableRes),
                 contentDescription = null,
                 modifier = Modifier.fillMaxSize(),
                 contentScale = ContentScale.Crop,

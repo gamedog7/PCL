@@ -174,8 +174,8 @@ fun MainScreen(
     val backgroundColor = if (isBackgroundValid) {
         backgroundColor().copy(alpha = launcherBackgroundOpacity)
     } else if (isBuiltinWallpaper) {
-        //与 Windows 端一致的淡背景：壁纸透出约一半
-        backgroundColor().copy(alpha = 0.52f)
+        //fork.22：适当降低遮罩透明度（0.52 → 0.38），让 ColorOS 14 等屏幕上默认壁纸更清晰通透
+        backgroundColor().copy(alpha = 0.38f)
     } else backgroundColor()
 
     Surface(

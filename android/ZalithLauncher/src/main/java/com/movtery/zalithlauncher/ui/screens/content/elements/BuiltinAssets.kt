@@ -94,15 +94,16 @@ object BuiltinAssets {
     }
 
     private fun decode(context: Context, @DrawableRes resId: Int, maxSize: Int): ImageBitmap? {
-        return runCatching {
-            val res = context.resources
-            val bounds = BitmapFactory.Options().apply {
-                inJustDecodeBounds = true
-            }
+        val res = context.resources
+        // 优先走 decodeResource + 降采样；部分 ROM（如 ColorOS 14）异常时兜底走 openRawResource + decodeStream
+        val primary = runCatching {
+            val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
             BitmapFactory.decodeResource(res, resId, bounds)
             var sample = 1
-            while (bounds.outWidth / sample > maxSize || bounds.outHeight / sample > maxSize) {
-                sample *= 2
+            if (bounds.outWidth > 0 && bounds.outHeight > 0) {
+                while (bounds.outWidth / sample > maxSize || bounds.outHeight / sample > maxSize) {
+                    sample *= 2
+                }
             }
             val options = BitmapFactory.Options().apply {
                 inSampleSize = sample
@@ -110,6 +111,47 @@ object BuiltinAssets {
                 inScaled = false
             }
             BitmapFactory.decodeResource(res, resId, options)?.asImageBitmap()
+        }.onFailure {
+            com.movtery.zalithlauncher.utils.logging.Logger.warning(
+                "BuiltinAssets",
+                "decodeResource failed for resId=$resId",
+                it
+            )
+        }.getOrNull()
+        if (primary != null) return primary
+
+        val streamFallback = runCatching {
+            res.openRawResource(resId).use { input ->
+                val options = BitmapFactory.Options().apply {
+                    inPreferredConfig = android.graphics.Bitmap.Config.ARGB_8888
+                    inScaled = false
+                }
+                BitmapFactory.decodeStream(input, null, options)?.asImageBitmap()
+            }
+        }.onFailure {
+            com.movtery.zalithlauncher.utils.logging.Logger.warning(
+                "BuiltinAssets",
+                "decodeStream ARGB_8888 fallback failed for resId=$resId",
+                it
+            )
+        }.getOrNull()
+        if (streamFallback != null) return streamFallback
+
+        return runCatching {
+            res.openRawResource(resId).use { input ->
+                val options = BitmapFactory.Options().apply {
+                    inSampleSize = 2
+                    inPreferredConfig = android.graphics.Bitmap.Config.RGB_565
+                    inScaled = false
+                }
+                BitmapFactory.decodeStream(input, null, options)?.asImageBitmap()
+            }
+        }.onFailure {
+            com.movtery.zalithlauncher.utils.logging.Logger.warning(
+                "BuiltinAssets",
+                "decodeStream RGB_565 fallback failed for resId=$resId",
+                it
+            )
         }.getOrNull()
     }
 }
