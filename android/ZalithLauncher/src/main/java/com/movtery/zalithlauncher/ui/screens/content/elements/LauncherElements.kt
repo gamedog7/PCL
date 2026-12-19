@@ -21,6 +21,8 @@ package com.movtery.zalithlauncher.ui.screens.content.elements
 import android.app.Activity
 import android.net.Uri
 import android.os.Parcelable
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -45,6 +47,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
@@ -53,7 +56,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -659,6 +664,26 @@ private fun BuiltinWallpaperBackground(
         rotation[(start + rotationOffset) % rotation.size]
     }
 
+    val context = LocalContext.current
+    //fork.19：异步降采样解码 + 常驻缓存，绝不在组合期同步解码大图
+    val bitmap by produceState<ImageBitmap?>(
+        initialValue = BuiltinAssets.peek(current.drawableRes),
+        key1 = current.drawableRes
+    ) {
+        if (value == null) {
+            value = BuiltinAssets.load(
+                context = context,
+                resId = current.drawableRes,
+                maxSize = BuiltinAssets.WALLPAPER_MAX_SIZE
+            )
+        }
+    }
+    val fade by animateFloatAsState(
+        targetValue = if (bitmap != null) 0.92f else 0f,
+        animationSpec = tween(durationMillis = 220),
+        label = "builtin_wallpaper_fade"
+    )
+
     Box(
         modifier = modifier
             .fillMaxSize()
@@ -672,13 +697,15 @@ private fun BuiltinWallpaperBackground(
                 )
             )
     ) {
-        Image(
-            painter = painterResource(current.drawableRes),
-            contentDescription = null,
-            modifier = Modifier.fillMaxSize(),
-            contentScale = ContentScale.Crop,
-            alpha = 0.92f
-        )
+        bitmap?.let { bmp ->
+            Image(
+                bitmap = bmp,
+                contentDescription = null,
+                modifier = Modifier.fillMaxSize(),
+                contentScale = ContentScale.Crop,
+                alpha = fade
+            )
+        }
     }
 }
 

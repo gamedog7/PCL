@@ -115,7 +115,8 @@ fun BaseScreen(
 
 @Composable
 private fun rememberVisibleState(targetVisible: Boolean): Boolean {
-    val visibleState = remember { mutableStateOf(false) }
+    //fork.19：首次组合即按目标可见性渲染，避免首帧不可见造成的一帧迟滞
+    val visibleState = remember { mutableStateOf(targetVisible) }
     //最近一次真实退场的开始时刻，-1 表示当前不在退场流程中
     var exitStartAt by remember { mutableLongStateOf(-1L) }
 

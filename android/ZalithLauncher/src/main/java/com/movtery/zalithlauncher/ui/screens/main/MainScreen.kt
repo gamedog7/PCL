@@ -43,6 +43,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.CardDefaults
@@ -293,7 +294,9 @@ private fun <E: TitledNavKey> TopBar(
         LocalContentColor provides Color.White
     ) {
         BoxWithConstraints(
-            modifier = modifier.background(titleBarBrush)
+            modifier = modifier
+                .clip(RoundedCornerShape(bottomStart = 20.dp, bottomEnd = 20.dp))
+                .background(titleBarBrush)
         ) {
             val showTabLabels = maxWidth >= 620.dp
             ConstraintLayout(modifier = Modifier.fillMaxSize()) {

@@ -79,7 +79,7 @@ object LauncherSettings : SettingsRegistry() {
     /**
      * 动画速度
      */
-    val launcherAnimateSpeedLevel = intSetting("launcherAnimateSpeedLevel", 10, 1..30)
+    val launcherAnimateSpeedLevel = intSetting("launcherAnimateSpeedLevel", 15, 1..30)
 
     /**
      * 主界面操作菜单的停泊侧

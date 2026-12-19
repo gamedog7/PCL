@@ -41,9 +41,9 @@ enum class ButtonPosition {
 @Composable
 fun rememberButtonPosShape(
     position: ButtonPosition,
-    outerShape: Dp = 28.dp,
+    outerShape: Dp = 32.dp,
     outerShapePressed: Dp = outerShape,
-    innerShape: Dp = 4.dp,
+    innerShape: Dp = 12.dp,
     innerShapePressed: Dp = innerShape,
 ): Shape {
     return remember(position, outerShape, outerShapePressed, innerShape, innerShapePressed) {

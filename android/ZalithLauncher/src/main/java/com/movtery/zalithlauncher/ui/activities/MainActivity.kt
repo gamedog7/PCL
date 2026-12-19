@@ -98,6 +98,8 @@ import com.movtery.zalithlauncher.utils.logging.Logger
 import com.movtery.zalithlauncher.utils.network.openLink
 import com.movtery.zalithlauncher.utils.network.openLinkInternal
 import com.movtery.zalithlauncher.utils.string.getMessageOrToString
+import com.movtery.zalithlauncher.ui.screens.content.elements.BuiltinAssets
+import com.movtery.zalithlauncher.setting.enums.LauncherWallpaper
 import com.movtery.zalithlauncher.viewmodel.BackgroundViewModel
 import com.movtery.zalithlauncher.viewmodel.ErrorViewModel
 import com.movtery.zalithlauncher.viewmodel.EventViewModel
@@ -221,6 +223,21 @@ class MainActivity : BaseAppCompatActivity() {
         //加载插件
         PluginLoader.loadAllPlugins(this, false)
         refreshData()
+
+        //fork.19：后台预热学园壁纸与看板娘位图（降采样解码并常驻缓存），进入界面零解码卡顿
+        run {
+            val currentWallpaper = LauncherSettings.launcherWallpaper.getValue()
+            val ordered = buildList {
+                if (currentWallpaper != LauncherWallpaper.Off) {
+                    add(currentWallpaper.drawableRes to BuiltinAssets.WALLPAPER_MAX_SIZE)
+                }
+                add(R.drawable.ba_mascot_stand to BuiltinAssets.MASCOT_MAX_SIZE)
+                LauncherWallpaper.rotation.forEach { wallpaper ->
+                    add(wallpaper.drawableRes to BuiltinAssets.WALLPAPER_MAX_SIZE)
+                }
+            }
+            BuiltinAssets.preload(applicationContext, ordered)
+        }
 
         //注册文件管理器事件监听
         fmEventRegistrar = FileManagerEventRegistrar(this, ::onFileManagerEvent).also { it.start() }

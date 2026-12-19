@@ -601,7 +601,7 @@ private fun ActionMenuContent(
                 },
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            val cardShape = RoundedCornerShape(10.dp)
+            val cardShape = RoundedCornerShape(22.dp)
 
             BackgroundCard(
                 modifier = Modifier

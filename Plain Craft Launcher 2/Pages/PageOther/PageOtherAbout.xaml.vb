@@ -31,8 +31,8 @@ Public Class PageOtherAbout
         UpdateCheckByButton()
     End Sub
 
-    'fork.18-beta：检查 fork 更新（包含预发布，取最新一条发布）
-    Private Const ForkVersionTag As String = "2.99.1.1-fork.18-beta"
+    'fork.19：检查 fork 更新（取最新一条发布）
+    Private Const ForkVersionTag As String = "2.99.1.1-fork.19"
     Private Const ForkReleasesApi As String = "https://api.github.com/repos/gamedog7/PCL/releases?per_page=1"
 
     Private Sub BtnForkUpdate_Click(sender As Object, e As MouseButtonEventArgs) Handles BtnForkUpdate.Click

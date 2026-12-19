@@ -32,24 +32,28 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.movtery.zalithlauncher.R
+import com.movtery.zalithlauncher.ui.screens.content.elements.BuiltinAssets
 
 /**
  * fork.18-beta：与 Windows 端主页一模一样的「学园事务局」横幅，
  * 渐变 #1E4FA8 → #2E6BE6 → #4FC3F7 + 右侧看板娘，点看板娘会蹦出一句台词。
+ * fork.19：看板娘位图改为后台降采样解码并缓存（与壁纸共用 BuiltinAssets），切页面不再卡顿；圆角加大。
  */
 @Composable
 fun PclHomeBanner(
@@ -71,11 +75,24 @@ fun PclHomeBanner(
         )
     }
 
+    val mascot by produceState<ImageBitmap?>(
+        initialValue = BuiltinAssets.peek(R.drawable.ba_mascot_stand),
+        key1 = Unit
+    ) {
+        if (value == null) {
+            value = BuiltinAssets.load(
+                context = context,
+                resId = R.drawable.ba_mascot_stand,
+                maxSize = BuiltinAssets.MASCOT_MAX_SIZE
+            )
+        }
+    }
+
     Box(
         modifier = modifier
             .fillMaxWidth()
             .height(108.dp)
-            .clip(RoundedCornerShape(8.dp))
+            .clip(RoundedCornerShape(20.dp))
             .background(
                 Brush.linearGradient(
                     listOf(
@@ -104,18 +121,20 @@ fun PclHomeBanner(
                 fontSize = 12.sp
             )
         }
-        Image(
-            painter = painterResource(R.drawable.ba_mascot_stand),
-            contentDescription = stringResource(R.string.pcl_banner_title),
-            modifier = Modifier
-                .align(Alignment.BottomEnd)
-                .padding(end = 26.dp)
-                .offset(y = 30.dp)
-                .height(140.dp)
-                .clickable {
-                    Toast.makeText(context, mascotLines.random(), Toast.LENGTH_SHORT).show()
-                },
-            contentScale = ContentScale.Fit
-        )
+        mascot?.let { bmp ->
+            Image(
+                bitmap = bmp,
+                contentDescription = stringResource(R.string.pcl_banner_title),
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(end = 26.dp)
+                    .offset(y = 30.dp)
+                    .height(140.dp)
+                    .clickable {
+                        Toast.makeText(context, mascotLines.random(), Toast.LENGTH_SHORT).show()
+                    },
+                contentScale = ContentScale.Fit
+            )
+        }
     }
 }

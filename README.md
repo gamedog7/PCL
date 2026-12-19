@@ -2,9 +2,9 @@
 
 基于 [Meloong-Git/PCL](https://github.com/Meloong-Git/PCL) 2.99.1.1 的第三方修改版：把官方陆续下线的功能接回来，换成学院蓝 + 看板娘的界面，并把下载和启动都提速。安卓版用 [Zalith Launcher 2](https://github.com/ZalithLauncher/ZalithLauncher2) 作启动内核，源码同样在本仓库里。
 
-- 最新版本：**[2.99.1.1-fork.18-beta](https://github.com/gamedog7/PCL/releases/tag/2.99.1.1-fork.18-beta)**（预发布，Windows exe + 安卓五个 ABI，安卓界面百分百还原蔚蓝档案风）
-- 上一正式版：**[2.99.1.1-fork.17](https://github.com/gamedog7/PCL/releases/tag/2.99.1.1-fork.17)**（十全十美）
-- 更早：**[2.99.1.1-fork.16](https://github.com/gamedog7/PCL/releases/tag/2.99.1.1-fork.16)**（修复设置页崩溃）
+- 最新版本：**[2.99.1.1-fork.19](https://github.com/gamedog7/PCL/releases/tag/2.99.1.1-fork.19)**（正式版，Windows exe + 安卓五个 ABI，绝对顺滑 + 大圆角）
+- 上一预发布：**[2.99.1.1-fork.18-beta](https://github.com/gamedog7/PCL/releases/tag/2.99.1.1-fork.18-beta)**（安卓界面百分百还原蔚蓝档案风）
+- 更早正式版：**[2.99.1.1-fork.17](https://github.com/gamedog7/PCL/releases/tag/2.99.1.1-fork.17)**（十全十美）、**[2.99.1.1-fork.16](https://github.com/gamedog7/PCL/releases/tag/2.99.1.1-fork.16)**（修复设置页崩溃）
 - 历史版本：**[2.99.1.1-fork.15](https://github.com/gamedog7/PCL/releases/tag/2.99.1.1-fork.15)**（有设置页崩溃，别用）、**[2.99.1.1-fork.14-beta](https://github.com/gamedog7/PCL/releases/tag/2.99.1.1-fork.14-beta)**、**[2.99.1.1-fork.13-beta](https://github.com/gamedog7/PCL/releases/tag/2.99.1.1-fork.13-beta)**、**[2.99.1.1-fork.12](https://github.com/gamedog7/PCL/releases/tag/2.99.1.1-fork.12)**
 - 平台：Windows 7 SP1 及以上，需要 .NET Framework 4.8；安卓 8.0（API 26）及以上
 - 性质：第三方 fork，非官方版本，请优先支持原版 PCL
@@ -127,17 +127,27 @@ android/                  安卓版源码（Kotlin + Compose + Zalith 启动内�
 | 蓝白配色 | 新增「蔚蓝档案」主题色并设为默认，卡片、导航栏自动适配 |
 | PCL 启动面板 | 启动页改为左侧面板：账号卡 → 版本卡 → 54dp 高渐变「启动游戏」大按钮 → 「版本选择」按钮 |
 
+### 11. 绝对顺滑 + 圆润（fork.19 正式版）
+
+| 项目 | 修复内容 |
+| --- | --- |
+| 切页零等待 | 去掉页面切换前串行的旧页退场（70~140ms）＋间隔等待，`SwapClock` 进场延迟归零；新页面内部短动画 350ms → 170ms，错峰 25ms → 10ms（封顶 60ms），动画默认速度 ×1.5 |
+| 首次渲染即显示 | `BaseScreen` 首次组合就按目标可见性渲染，不再首帧不可见等一帧 |
+| 壁纸不再主线程解码 | 新增 `BuiltinAssets`：2047×1152 壁纸后台按 1280 降采样解码（约 1024×576）、看板娘按 720 降采样，单线程解码并常驻缓存，淡入 220ms |
+| 启动预热 | `MainActivity.onCreate` 后台按「当前壁纸 → 看板娘 → 其余五张壁纸」顺序预热，进主页、切壁纸、自动轮播均不再解码 |
+| 全局大圆角 | 全局 Material `Shapes`：中 20dp / 大 26dp / 超大 32dp；主页卡片与按钮 10dp → 22dp；学园横幅 8dp → 20dp；顶部渐变栏底部 20dp 圆角；设置项外 32dp / 内 12dp 且组内间距 6dp |
+
 ## 下载
 
-最新版本（预发布）：**[2.99.1.1-fork.18-beta](https://github.com/gamedog7/PCL/releases/tag/2.99.1.1-fork.18-beta)** · 最新正式版：[2.99.1.1-fork.17](https://github.com/gamedog7/PCL/releases/tag/2.99.1.1-fork.17) · [整页 Releases](https://github.com/gamedog7/PCL/releases)
+最新正式版：**[2.99.1.1-fork.19](https://github.com/gamedog7/PCL/releases/tag/2.99.1.1-fork.19)** · [整页 Releases](https://github.com/gamedog7/PCL/releases)
 
 | 平台 | 文件 |
 | --- | --- |
-| Windows | `PCL-2.99.1.1-fork.18-beta.exe`，双击即用，免安装 |
-| 安卓（通用，全 ABI） | `PCL-2.99.1.1-fork.18-beta-android.apk` |
-| 安卓 arm64 | `PCL-2.99.1.1-fork.18-beta-android-arm64-v8a.apk`，体积小一半 |
-| 安卓 armeabi-v7a | `PCL-2.99.1.1-fork.18-beta-android-armeabi-v7a.apk` |
-| 安卓 x86 / x86_64 | `PCL-2.99.1.1-fork.18-beta-android-x86.apk` / `-x86_64.apk` |
+| Windows | `PCL-2.99.1.1-fork.19.exe`，双击即用，免安装 |
+| 安卓（通用，全 ABI） | `PCL-2.99.1.1-fork.19-android.apk` |
+| 安卓 arm64 | `PCL-2.99.1.1-fork.19-android-arm64-v8a.apk`，体积小一半 |
+| 安卓 armeabi-v7a | `PCL-2.99.1.1-fork.19-android-armeabi-v7a.apk` |
+| 安卓 x86 / x86_64 | `PCL-2.99.1.1-fork.19-android-x86.apk` / `-x86_64.apk` |
 
 Windows 和安卓都在本仓库同一个 Releases 页面里，安卓包的编译与上传由工作流自动完成。
 

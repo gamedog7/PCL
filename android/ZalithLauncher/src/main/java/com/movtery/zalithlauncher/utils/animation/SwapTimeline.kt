@@ -24,34 +24,34 @@ import com.movtery.zalithlauncher.setting.LauncherSettings
  * 页面切换的串行时间轴
  */
 object SwapTimeline {
-    /** 旧页单项退场时长 */
-    const val EXIT_ITEM = 70
+    /** 旧页单项退场时长（fork.19：切页不再等待旧页退场） */
+    const val EXIT_ITEM = 0
     /** 旧页单项淡出时长 */
-    const val EXIT_ALPHA = 70
+    const val EXIT_ALPHA = 0
     /** 旧页退场相邻项错峰间隔 */
-    const val EXIT_STAGGER = 15
+    const val EXIT_STAGGER = 0
     /** 旧页退场错峰封顶 */
-    const val EXIT_STAGGER_CAP = 40
+    const val EXIT_STAGGER_CAP = 0
     /** 旧页独占退场的总窗口 */
     const val EXIT_WINDOW = EXIT_ITEM + EXIT_STAGGER_CAP
     /** 旧页退场结束到新页进场的间隔 */
-    const val GAP = 30
+    const val GAP = 0
 
 
 
-    /** 新页单项位移时长 */
-    const val ENTER_ITEM = 350
+    /** 新页单项位移时长（fork.19：350 → 170，干脆利落的短动画） */
+    const val ENTER_ITEM = 170
     /** 新页单项淡入时长 */
-    const val ENTER_ALPHA = 200
+    const val ENTER_ALPHA = 120
     /** 新页进场相邻项错峰间隔 */
-    const val ENTER_STAGGER = 25
+    const val ENTER_STAGGER = 10
     /** 新页进场错峰封顶 */
-    const val ENTER_STAGGER_CAP = 250
+    const val ENTER_STAGGER_CAP = 60
 
 
 
     /** 通用内容动画的基准时长 */
-    const val CONTENT_BASE = 350
+    const val CONTENT_BASE = 180
     /** 退场位移距离相对进场位移距离的比例 */
     const val EXIT_DISTANCE_SCALE = 6f / 16f
 
@@ -128,21 +128,16 @@ object SwapClock {
     fun record(initial: Any?, target: Any?): SwapWindow {
         val now = System.nanoTime() / 1_000_000
         if (initial != target) {
-            // 场景真正发生变更才算一次切换
-            // 否则只是段落回稳（如首次组合、切换动画播放完毕）
-            val continuing = now < enterAtMillis &&
-                    (initial == swapInitial || initial == swapTarget ||
-                            target == swapInitial || target == swapTarget)
-            if (!continuing) {
-                swapInitial = initial
-                swapTarget = target
-                exitEndAtMillis = now + SwapTimeline.swapTime(SwapTimeline.EXIT_WINDOW)
-                enterAtMillis = exitEndAtMillis + SwapTimeline.swapTime(SwapTimeline.GAP)
-            }
+            swapInitial = initial
+            swapTarget = target
         }
+        //fork.19：不再串行等待旧页退场与新页进场间隔，点击即刻响应；
+        //新页内部的短动画负责「丝滑」观感，不再有 140ms 的空白等待
+        exitEndAtMillis = now
+        enterAtMillis = now
         return SwapWindow(
-            exitDelayMillis = (exitEndAtMillis - now).coerceAtLeast(0).toInt(),
-            enterDelayMillis = (enterAtMillis - now).coerceAtLeast(0).toInt()
+            exitDelayMillis = 0,
+            enterDelayMillis = 0
         )
     }
 }

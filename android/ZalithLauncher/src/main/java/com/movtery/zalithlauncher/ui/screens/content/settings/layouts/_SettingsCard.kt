@@ -154,8 +154,8 @@ enum class CardPosition {
 @Composable
 fun rememberSettingsCardShape(
     position: CardPosition,
-    outerShape: Dp = 28.dp,
-    innerShape: Dp = 4.dp
+    outerShape: Dp = 32.dp,
+    innerShape: Dp = 12.dp
 ): Shape {
     return remember(position, outerShape, innerShape) {
         when (position) {
@@ -292,7 +292,7 @@ fun SettingsCardColumn(
 ) {
     Column(
         modifier = modifier,
-        verticalArrangement = Arrangement.spacedBy(2.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
         content = content
     )
 }
